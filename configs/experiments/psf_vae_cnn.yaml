@@ -1,0 +1,66 @@
+# Smoke-эксперимент харнесса: полный цикл на маленьком срезе данных.
+#
+#   python scripts/harness.py run configs/experiments/psf_vae_cnn.yaml
+#
+# Вердикт зафиксирован как "несостоятельный": 2 эпохи не проверяют гипотезу,
+# но цикл целиком (Task -> Hypothesis -> Experiment -> Run -> graph/ClearML)
+# проходит end-to-end.
+project: bfm_psf_ir
+
+task:
+  id: task-psf-vae
+  name: "PSF-VAE: восстановление PSF по размытому изображению"
+  network_purpose: >-
+    Оценивать PSF (161×161) по размытому изображению для blind deblurring
+    и анализа неопределённости IR-моделей.
+  input_kind: "размытое изображение x (1×256×256) + метаданные съёмки (12 чисел)"
+  output_kind: "PSF h (1×161×161) + латент z"
+  description: >-
+    Conditional VAE над полным тензором PSF; forward reconstruction,
+    weighted OTF, KL и RKD.
+  tags: [psf, vae, microscopy]
+
+hypothesis:
+  id: hyp-cnn-vae-learns-psf
+  statement: >-
+    CNN-энкодер PSF-VAE уже за несколько эпох уменьшает weighted-OTF лосс
+    на валидации относительно первой эпохи при фиксированном latent=64.
+  criterion: >-
+    Гипотеза опровергается, если val/psf после обучения не ниже
+    val/psf первой эпохи или обучение расходится.
+
+experiment:
+  name: "psf-vae cnn smoke"
+  kind: training
+  verdict: inconclusive
+  conclusion: >-
+    Smoke-прогон (2 эпохи, 8 train-изображений): цикл логирования и графа
+    проверен, но для проверки гипотезы нужен прогон ≥20 эпох на полном сплите.
+
+datasets:
+  corpus: image_corpus_256
+  psf: psf_micro_grid_10k
+
+train:
+  script: scripts/train_psf_vae.py
+  args:
+    arch: psf
+    encoder: cnn
+    decoder: cnn
+    latent: 64
+    epochs: 2
+    limit: 8
+    batch_size: 4
+    test_fraction: 0.2
+    psf_group: cell
+    domains: medical,natural
+    contrast_mode: rkd
+    contrast_weight: 0.1
+    kl_weight: 0.0001
+    psf_weight: 10.0
+    rec_weight: 1.0
+    lr: 0.0002
+    num_workers: 0
+    device: cpu
+    seed: 0
+    out: runs/harness_psf_vae_cnn_smoke

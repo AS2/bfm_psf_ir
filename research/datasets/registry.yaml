@@ -1,0 +1,28 @@
+datasets:
+- name: image_corpus_256
+  id: ds-image-corpus-256
+  path: data/processed/image_corpus_256
+  rows: 436639
+  columns: 17
+  sha256: e7469124dd7b70f81b69070b26e18558f5b293ff581d5024713279b12ca0a79c
+  license: composite (CelebA / IAM-line / DIV2K / medical); see data/raw/MANIFEST.json
+  previews: 2
+  clearml_task_id: offline-5679a1067d444ca2bfa8072920498b9a
+- name: minibench
+  id: ds-minibench
+  path: data/processed/minibench
+  rows: 240
+  columns: 12
+  sha256: e61f25d5c3f80cfed03c7a98f9ac20a913586ad50db7f7523841b6c067cc0886
+  license: composite; see data/raw/MANIFEST.json
+  previews: 2
+  clearml_task_id: offline-d2be0f1ed9f042d7a11eacdf24cb3726
+- name: psf_micro_grid_10k
+  id: ds-psf-micro-grid-10k
+  path: data/processed/psf_micro_grid_10k
+  rows: 10000
+  columns: 38
+  sha256: 5e0a86a0dbecfa15793aba3b721cf41396d73b7423d9929447ad356ef7b918aa
+  license: generated in-project (see docs/01-datasets-and-psf-plan.md)
+  previews: 2
+  clearml_task_id: offline-6d28763294994a62800d5980eb5b8b65

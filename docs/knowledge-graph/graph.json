@@ -1,0 +1,1621 @@
+{
+  "project": "bfm_psf_ir",
+  "generated_at": "2026-12-02T08:24:55+00:00",
+  "nodes": [
+    {
+      "id": "project-bfm-psf-ir",
+      "kind": "project",
+      "name": "bfm_psf_ir",
+      "status": "",
+      "data": {
+        "name": "bfm_psf_ir"
+      },
+      "detail": {
+        "status": ""
+      }
+    },
+    {
+      "id": "task-psf-vae",
+      "kind": "task",
+      "name": "PSF-VAE: восстановление PSF по размытому изображению",
+      "status": "active",
+      "data": {
+        "network_purpose": "Оценивать PSF (161×161) по размытому изображению для blind deblurring и анализа неопределённости IR-моделей.",
+        "input_kind": "размытое изображение x (1×256×256) + метаданные съёмки (12 чисел)",
+        "output_kind": "PSF h (1×161×161) + латент z",
+        "description": "Conditional VAE над полным тензором PSF; forward reconstruction, weighted OTF, KL и RKD.",
+        "tags": [
+          "psf",
+          "vae",
+          "microscopy"
+        ],
+        "status": "active"
+      },
+      "detail": {
+        "status": "active",
+        "network_purpose": "Оценивать PSF (161×161) по размытому изображению для blind deblurring и анализа неопределённости IR-моделей.",
+        "input_kind": "размытое изображение x (1×256×256) + метаданные съёмки (12 чисел)",
+        "output_kind": "PSF h (1×161×161) + латент z"
+      }
+    },
+    {
+      "id": "hyp-cnn-vae-learns-psf",
+      "kind": "hypothesis",
+      "name": "CNN-энкодер PSF-VAE уже за несколько эпох уменьшает weighted-OTF лосс на валидации относительно первой эпохи при фиксированном latent=64.",
+      "status": "open",
+      "data": {
+        "task_id": "task-psf-vae",
+        "statement": "CNN-энкодер PSF-VAE уже за несколько эпох уменьшает weighted-OTF лосс на валидации относительно первой эпохи при фиксированном latent=64.",
+        "criterion": "Гипотеза опровергается, если val/psf после обучения не ниже val/psf первой эпохи или обучение расходится.",
+        "status": "open"
+      },
+      "detail": {
+        "status": "open",
+        "statement": "CNN-энкодер PSF-VAE уже за несколько эпох уменьшает weighted-OTF лосс на валидации относительно первой эпохи при фиксированном latent=64.",
+        "criterion": "Гипотеза опровергается, если val/psf после обучения не ниже val/psf первой эпохи или обучение расходится.",
+        "task_id": "task-psf-vae"
+      }
+    },
+    {
+      "id": "exp-psf-vae-cnn-smoke",
+      "kind": "experiment",
+      "name": "psf-vae cnn smoke",
+      "status": "completed",
+      "data": {
+        "hypothesis_id": "hyp-cnn-vae-learns-psf",
+        "task_id": "task-psf-vae",
+        "kind": "training",
+        "status": "completed",
+        "verdict": "inconclusive",
+        "conclusion": "Smoke-прогон (2 эпохи, 8 train-изображений): цикл логирования и графа проверен, но для проверки гипотезы нужен прогон ≥20 эпох на полном сплите.",
+        "datasets": {
+          "corpus": "ds-image-corpus-256",
+          "psf": "ds-psf-micro-grid-10k"
+        },
+        "spec": {
+          "project": "bfm_psf_ir",
+          "task": {
+            "id": "task-psf-vae",
+            "name": "PSF-VAE: восстановление PSF по размытому изображению",
+            "network_purpose": "Оценивать PSF (161×161) по размытому изображению для blind deblurring и анализа неопределённости IR-моделей.",
+            "input_kind": "размытое изображение x (1×256×256) + метаданные съёмки (12 чисел)",
+            "output_kind": "PSF h (1×161×161) + латент z",
+            "description": "Conditional VAE над полным тензором PSF; forward reconstruction, weighted OTF, KL и RKD.",
+            "tags": [
+              "psf",
+              "vae",
+              "microscopy"
+            ]
+          },
+          "hypothesis": {
+            "id": "hyp-cnn-vae-learns-psf",
+            "statement": "CNN-энкодер PSF-VAE уже за несколько эпох уменьшает weighted-OTF лосс на валидации относительно первой эпохи при фиксированном latent=64.",
+            "criterion": "Гипотеза опровергается, если val/psf после обучения не ниже val/psf первой эпохи или обучение расходится."
+          },
+          "experiment": {
+            "name": "psf-vae cnn smoke",
+            "kind": "training",
+            "verdict": "inconclusive",
+            "conclusion": "Smoke-прогон (2 эпохи, 8 train-изображений): цикл логирования и графа проверен, но для проверки гипотезы нужен прогон ≥20 эпох на полном сплите."
+          },
+          "datasets": {
+            "corpus": "image_corpus_256",
+            "psf": "psf_micro_grid_10k"
+          },
+          "train": {
+            "script": "scripts/train_psf_vae.py",
+            "args": {
+              "arch": "psf",
+              "encoder": "cnn",
+              "decoder": "cnn",
+              "latent": 64,
+              "epochs": 2,
+              "limit": 8,
+              "batch_size": 4,
+              "test_fraction": 0.2,
+              "psf_group": "cell",
+              "domains": "medical,natural",
+              "contrast_mode": "rkd",
+              "contrast_weight": 0.1,
+              "kl_weight": 0.0001,
+              "psf_weight": 10.0,
+              "rec_weight": 1.0,
+              "lr": 0.0002,
+              "num_workers": 0,
+              "device": "cpu",
+              "seed": 0,
+              "out": "runs/harness_psf_vae_cnn_smoke"
+            }
+          }
+        },
+        "created_at": "2026-12-01T14:21:36+00:00",
+        "started_at": "2026-12-01T14:21:36+00:00",
+        "clearml_task_id": "offline-7b2eac63159f48d1a1320cb6d97da4b3",
+        "clearml_offline": true,
+        "code_hash": "aaab27f3539ec3be",
+        "finished_at": "2026-12-01T14:22:01+00:00",
+        "verdict_ru": "несостоятельный",
+        "clearml_session_zip": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/clearml-cache/offline/offline-7b2eac63159f48d1a1320cb6d97da4b3.zip"
+      },
+      "detail": {
+        "status": "completed",
+        "verdict": "inconclusive",
+        "verdict_ru": "несостоятельный",
+        "conclusion": "Smoke-прогон (2 эпохи, 8 train-изображений): цикл логирования и графа проверен, но для проверки гипотезы нужен прогон ≥20 эпох на полном сплите.",
+        "kind": "training",
+        "hypothesis_id": "hyp-cnn-vae-learns-psf",
+        "clearml_task_id": "offline-7b2eac63159f48d1a1320cb6d97da4b3"
+      }
+    },
+    {
+      "id": "run-20261201-172136-39c1",
+      "kind": "run",
+      "name": "run-20261201-172136-39c1",
+      "status": "completed",
+      "data": {
+        "experiment_id": "exp-psf-vae-cnn-smoke",
+        "status": "completed",
+        "seed": null,
+        "started_at": "2026-12-01T14:21:46+00:00",
+        "params": {
+          "corpus": "data/processed/image_corpus_256",
+          "psf": "data/processed/psf_micro_grid_10k",
+          "domains": "medical,natural",
+          "test_fraction": 0.2,
+          "psf_group": "cell",
+          "batch_size": 4,
+          "epochs": 2,
+          "patience": 20,
+          "min_delta": 0.0001,
+          "lr": 0.0002,
+          "min_lr": 1e-06,
+          "warmup_fraction": 0.2,
+          "latent": 64,
+          "arch": "psf",
+          "n_modes": 20,
+          "encoder": "cnn",
+          "encoder_modes": 32,
+          "decoder_modes_h": 16,
+          "decoder_modes_w": 8,
+          "width": 32,
+          "fno_modes": 12,
+          "decoder": "cnn",
+          "decoder_width": 64,
+          "decoder_modes": 32,
+          "rec_mode": "forward",
+          "rec_weight": 1.0,
+          "psf_weight": 10.0,
+          "kl_weight": 0.0001,
+          "contrast_mode": "rkd",
+          "contrast_weight": 0.1,
+          "rec_warmup": 0,
+          "limit": 8,
+          "num_workers": 0,
+          "device": "cpu",
+          "seed": 0,
+          "out": "runs/harness_psf_vae_cnn_smoke",
+          "harness_experiment": "exp-psf-vae-cnn-smoke",
+          "harness_run": "run-20261201-172136-39c1",
+          "splits": [
+            109853,
+            27374,
+            8000,
+            2000
+          ]
+        },
+        "run_dir": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/runs/exp-psf-vae-cnn-smoke/run-20261201-172136-39c1",
+        "clearml_task_id": "offline-7b2eac63159f48d1a1320cb6d97da4b3",
+        "clearml_offline": true,
+        "environment": {
+          "python": "3.10.12",
+          "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+          "hostname": "alex",
+          "cpu_count": 16,
+          "cwd": "/home/alex/Documents/GitHub/bfm_psf_ir",
+          "torch": "2.6.0+cu124",
+          "cuda_available": false,
+          "git": {
+            "root": "/home/alex/Documents/GitHub/bfm_psf_ir",
+            "dirty": true
+          }
+        },
+        "code_hash": "aaab27f3539ec3be",
+        "code_files": 68,
+        "artifacts": [
+          {
+            "name": "model_code",
+            "source": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/runs/exp-psf-vae-cnn-smoke/run-20261201-172136-39c1/artifacts/model_code.zip",
+            "size": 143487,
+            "path": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/runs/exp-psf-vae-cnn-smoke/run-20261201-172136-39c1/artifacts/model_code_163d7a7d.zip",
+            "sha256": "45455f9ca4051ec2b664f777915cb0d5e33c4f0d94c20d5d57a7846fb5c7ccf3"
+          },
+          {
+            "name": "code_manifest",
+            "source": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/runs/exp-psf-vae-cnn-smoke/run-20261201-172136-39c1/artifacts/code_manifest.json",
+            "size": 10830,
+            "path": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/runs/exp-psf-vae-cnn-smoke/run-20261201-172136-39c1/artifacts/code_manifest_4ca9c374.json",
+            "sha256": "889ec5f8216902c5d2d820cdff09808a767bca7a1e36ac1cb92d9953958e8c90"
+          },
+          {
+            "name": "trainer_history",
+            "source": "/home/alex/Documents/GitHub/bfm_psf_ir/runs/harness_psf_vae_cnn_smoke/history.json",
+            "size": 818,
+            "path": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/runs/exp-psf-vae-cnn-smoke/run-20261201-172136-39c1/artifacts/trainer_history.json",
+            "sha256": "31949775618b12d6917ae97fdd3e5782dd3a41d6db62241a55523e9073a2e9a1"
+          },
+          {
+            "name": "history_plot",
+            "source": "/home/alex/Documents/GitHub/bfm_psf_ir/runs/harness_psf_vae_cnn_smoke/history.png",
+            "size": 157805,
+            "path": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/runs/exp-psf-vae-cnn-smoke/run-20261201-172136-39c1/artifacts/history_plot.png",
+            "sha256": "a72952448a14a07d3be6631b7a980821f0c89059af9d9a1b3e978e65842f3409"
+          },
+          {
+            "name": "config",
+            "source": "/home/alex/Documents/GitHub/bfm_psf_ir/runs/harness_psf_vae_cnn_smoke/config.json",
+            "size": 1070,
+            "path": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/runs/exp-psf-vae-cnn-smoke/run-20261201-172136-39c1/artifacts/config.json",
+            "sha256": "1abe084192efb22e272bdf0bf69c5e346332acea053ac485ace064876f65862d"
+          },
+          {
+            "name": "best_examples",
+            "source": "/home/alex/Documents/GitHub/bfm_psf_ir/runs/harness_psf_vae_cnn_smoke/best_examples.png",
+            "size": 1191946,
+            "path": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/runs/exp-psf-vae-cnn-smoke/run-20261201-172136-39c1/artifacts/best_examples.png",
+            "sha256": "0dbfebcd8d9e6da820e8bb36ddc31c21b6c7e4a6506c6ec40ed6b08852e97b4c"
+          },
+          {
+            "name": "final_examples",
+            "source": "/home/alex/Documents/GitHub/bfm_psf_ir/runs/harness_psf_vae_cnn_smoke/final_examples.png",
+            "size": 1195373,
+            "path": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/runs/exp-psf-vae-cnn-smoke/run-20261201-172136-39c1/artifacts/final_examples.png",
+            "sha256": "1b5fa278c7823cd333701dc885326171e4f776f486257c06f5890f877c39077e"
+          },
+          {
+            "name": "history",
+            "source": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/runs/exp-psf-vae-cnn-smoke/run-20261201-172136-39c1/history.json",
+            "size": 992,
+            "path": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/runs/exp-psf-vae-cnn-smoke/run-20261201-172136-39c1/artifacts/history.json",
+            "sha256": "38dbafcbe15768216ef0214e2ca613ebeaa9c66c90a5ea7f79fa482192dd4b3f"
+          },
+          {
+            "name": "report",
+            "source": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/runs/exp-psf-vae-cnn-smoke/run-20261201-172136-39c1/report.md",
+            "size": 3548,
+            "path": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/runs/exp-psf-vae-cnn-smoke/run-20261201-172136-39c1/artifacts/report.md",
+            "sha256": "2cc3f179ff837e318b684d1211f276c0de6eb011c2dd7940f6e7f134bcea7cda"
+          },
+          {
+            "name": "knowledge_graph",
+            "source": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/runs/exp-psf-vae-cnn-smoke/run-20261201-172136-39c1/graph.json",
+            "size": 49654,
+            "path": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/runs/exp-psf-vae-cnn-smoke/run-20261201-172136-39c1/artifacts/knowledge_graph.json",
+            "sha256": "6e5ed437fe4f17bed47b3cb96e9377bd934fdc3759f2a83ad50350ad5c8c9fce"
+          }
+        ],
+        "model": {
+          "class": "PSFVAE",
+          "parameters": 3947153,
+          "repr": "PSFVAE(\n  (encoder): CNNEncoder(\n    (blocks): Sequential(\n      (0): ConvBlock(\n        (net): Sequential(\n          (0): Conv2d(1, 32, kernel_size=(3, 3), stride=(2, 2), padding=(1, 1))\n          (1): GroupNorm(8, 32, eps=1e-05, affine=True)\n          (2): SiLU(inplace=True)\n          (3): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n          (4): GroupNorm(8, 32, eps=1e-05, affine=True)\n          (5): SiLU(inplace=True)\n        )\n      )\n      (1): ConvBlock(\n        (net): Sequential(\n          (0): Conv2d(32, 64, kernel_size=(3, 3), stride=(2, 2), padding=(1, 1))\n          (1): GroupNorm(8, 64, eps=1e-05, affine=True)\n          (2): SiLU(inplace=True)\n          (3): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n          (4): GroupNorm(8, 64, eps=1e-05, affine=True)\n          (5): SiLU(inplace=True)\n        )\n      )\n      (2): ConvBlock(\n        (net): Sequential(\n          (0): Conv2d(64, 128, kernel_size=(3, 3), stride=(2, 2), padding=(1, 1))\n          (1): GroupNorm(8, 128, eps=1e-05, affine=True)\n          (2): SiLU(inplace=True)\n          (3): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n          (4): GroupNorm(8, 128, eps=1e-05, affine=True)\n          (5): SiLU(inplace=True)\n        )\n      )\n      (3): ConvBlock(\n        (net): Sequential(\n          (0): Conv2d(128, 256, kernel_size=(3, 3), stride=(2, 2), padding=(1, 1))\n          (1): GroupNorm(8, 256, eps=1e-05, affine=True)\n          (2): SiLU(inplace=True)\n          (3): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n          (4): GroupNorm(8, 256, eps=1e-05, affine=True)\n          (5): SiLU(inplace=True)\n        )\n      )\n    )\n  )\n  (meta): Sequential(\n    (0): Linear(in_features=12, out_features=64, bias=True)\n    (1): SiLU(inplace=True)\n    (2): Linear(in_features=64, out_features=64, bias=True)\n    (3): SiLU(inplace=True)\n  )\n  (mu): Linear(in_features=320, out_features=64, bias=True)\n  (logvar): Linear(in_features=320, out_features=64, bias=True)\n  (decoder): Decoder(\n    (fc): Linear(in_features=128, out_features=16384, bias=True)\n    (blocks): ModuleList(\n      (0): Sequential(\n        (0): Upsample(scale_factor=2.0, mode='bilinear')\n        (1): Conv2d(256, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n        (2): GroupNorm(8, 128, eps=1e-05, affine=True)\n        (3): SiLU(inplace=True)\n        (4): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n        (5): GroupNorm(8, 128, eps=1e-05, affine=True)\n        (6): SiLU(inplace=True)\n      )\n      (1): Sequential(\n        (0): Upsample(scale_factor=2.0, mode='bilinear')\n        (1): Conv2d(128, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n        (2): GroupNorm(8, 64, eps=1e-05, affine=True)\n        (3): SiLU(inplace=True)\n        (4): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n        (5): GroupNorm(8, 64, eps=1e-05, affine=True)\n        (6): SiLU(inplace=True)\n      )\n      (2): Sequential(\n        (0): Upsample(scale_factor=2.0, mode='bilinear')\n        (1): Conv2d(64, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n        (2): GroupNorm(8, 32, eps=1e-05, affine=True)\n        (3): SiLU(inplace=True)\n        (4): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n        (5): GroupNorm(8, 32, eps=1e-05, affine=True)\n        (6): SiLU(inplace=True)\n      )\n      (3): Sequential(\n        (0): Upsample(scale_factor=2.0, mode='bilinear')\n        (1): Conv2d(32, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n        (2): GroupNorm(8, 16, eps=1e-05, affine=True)\n        (3): SiLU(inplace=True)\n        (4): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n        (5): GroupNorm(8, 16, eps=1e-05, affine=True)\n        (6): SiLU(inplace=True)\n      )\n    )\n    (to_psf): Conv2d(16, 1, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))\n  )\n  (project): Sequential(\n    (0): Linear(in_features=64, out_features=128, bias=True)\n    (1): SiLU(inplace=True)\n    (2): Linear(in_features=128, out_features=128, bias=True)\n  )\n)"
+        },
+        "text_model_repr": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/runs/exp-psf-vae-cnn-smoke/run-20261201-172136-39c1/texts/model_repr.txt",
+        "finished_at": "2026-12-01T14:22:01+00:00",
+        "summary": {
+          "best_val_loss": 0.11546228895895183,
+          "epochs_run": 2,
+          "exit_code": 0,
+          "elapsed_s": 25.72,
+          "console_log": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/runs/exp-psf-vae-cnn-smoke/run-20261201-172136-39c1/console.log"
+        },
+        "tracking_errors": [],
+        "clearml_session_zip": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/clearml-cache/offline/offline-7b2eac63159f48d1a1320cb6d97da4b3.zip"
+      },
+      "detail": {
+        "status": "completed",
+        "experiment_id": "exp-psf-vae-cnn-smoke",
+        "epochs": 2,
+        "last": {
+          "train/loss": 0.06070995703339577,
+          "train/rec": 0.01220198767259717,
+          "train/psf": 0.003472533659078181,
+          "train/kl": 1.8527312278747559,
+          "train/con": 0.13597359135746956,
+          "val/loss": 0.11746850865893066,
+          "val/rec": 0.010216786904493347,
+          "val/psf": 0.007443755996064283,
+          "val/kl": 1.8553443476557732,
+          "val/con": 0.32628628239035606,
+          "lr": 1e-06,
+          "wall_time_s": 3.3053717613220215,
+          "val_score": 0.11746850865893066
+        },
+        "clearml_task_id": "offline-7b2eac63159f48d1a1320cb6d97da4b3"
+      }
+    },
+    {
+      "id": "ds-image-corpus-256",
+      "kind": "dataset",
+      "name": "image_corpus_256",
+      "status": "",
+      "data": {
+        "kind": "image_corpus",
+        "path": "data/processed/image_corpus_256",
+        "description": "436 639 чистых 256×256 изображений (faces / text / natural / medical) с индексом index.parquet: domain, source, source_id, split, text, tile.",
+        "metadata_table": {
+          "path": "/home/alex/Documents/GitHub/bfm_psf_ir/data/processed/image_corpus_256/index.parquet",
+          "format": "parquet",
+          "rows": 436639,
+          "columns": 17,
+          "column_names": [
+            "domain",
+            "file",
+            "source",
+            "source_split",
+            "source_id",
+            "text",
+            "tile",
+            "native_w",
+            "native_h",
+            "size",
+            "split",
+            "tile_x0_native",
+            "ink",
+            "tile_y0_native",
+            "std",
+            "label",
+            "tissue_class"
+          ],
+          "dtypes": {
+            "domain": "object",
+            "file": "object",
+            "source": "object",
+            "source_split": "object",
+            "source_id": "object",
+            "text": "object",
+            "tile": "int64",
+            "native_w": "int64",
+            "native_h": "int64",
+            "size": "int64",
+            "split": "object",
+            "tile_x0_native": "float64",
+            "ink": "float64",
+            "tile_y0_native": "float64",
+            "std": "float64",
+            "label": "float64",
+            "tissue_class": "object"
+          },
+          "null_counts": {
+            "domain": 0,
+            "file": 0,
+            "source": 0,
+            "source_split": 0,
+            "source_id": 0,
+            "text": 339826,
+            "tile": 0,
+            "native_w": 0,
+            "native_h": 0,
+            "size": 0,
+            "split": 0,
+            "tile_x0_native": 302599,
+            "ink": 339826,
+            "tile_y0_native": 399412,
+            "std": 399412,
+            "label": 336639,
+            "tissue_class": 336639
+          },
+          "cardinality": {
+            "domain": 4,
+            "split": 1,
+            "source": 4
+          },
+          "schema_hash": "6eddaa3b0aa4c36f",
+          "sha256": "e7469124dd7b70f81b69070b26e18558f5b293ff581d5024713279b12ca0a79c",
+          "size_bytes": 4830296,
+          "sample": [
+            {
+              "domain": "faces",
+              "file": "faces/000000.png",
+              "source": "celeba",
+              "source_split": "all",
+              "source_id": "celeba_000000",
+              "text": null,
+              "tile": 0,
+              "native_w": 178,
+              "native_h": 218,
+              "size": 256,
+              "split": "train",
+              "tile_x0_native": NaN,
+              "ink": NaN,
+              "tile_y0_native": NaN,
+              "std": NaN,
+              "label": NaN,
+              "tissue_class": null
+            },
+            {
+              "domain": "faces",
+              "file": "faces/000001.png",
+              "source": "celeba",
+              "source_split": "all",
+              "source_id": "celeba_000001",
+              "text": null,
+              "tile": 0,
+              "native_w": 178,
+              "native_h": 218,
+              "size": 256,
+              "split": "train",
+              "tile_x0_native": NaN,
+              "ink": NaN,
+              "tile_y0_native": NaN,
+              "std": NaN,
+              "label": NaN,
+              "tissue_class": null
+            },
+            {
+              "domain": "faces",
+              "file": "faces/000002.png",
+              "source": "celeba",
+              "source_split": "all",
+              "source_id": "celeba_000002",
+              "text": null,
+              "tile": 0,
+              "native_w": 178,
+              "native_h": 218,
+              "size": 256,
+              "split": "train",
+              "tile_x0_native": NaN,
+              "ink": NaN,
+              "tile_y0_native": NaN,
+              "std": NaN,
+              "label": NaN,
+              "tissue_class": null
+            },
+            {
+              "domain": "faces",
+              "file": "faces/000003.png",
+              "source": "celeba",
+              "source_split": "all",
+              "source_id": "celeba_000003",
+              "text": null,
+              "tile": 0,
+              "native_w": 178,
+              "native_h": 218,
+              "size": 256,
+              "split": "train",
+              "tile_x0_native": NaN,
+              "ink": NaN,
+              "tile_y0_native": NaN,
+              "std": NaN,
+              "label": NaN,
+              "tissue_class": null
+            },
+            {
+              "domain": "faces",
+              "file": "faces/000004.png",
+              "source": "celeba",
+              "source_split": "all",
+              "source_id": "celeba_000004",
+              "text": null,
+              "tile": 0,
+              "native_w": 178,
+              "native_h": 218,
+              "size": 256,
+              "split": "train",
+              "tile_x0_native": NaN,
+              "ink": NaN,
+              "tile_y0_native": NaN,
+              "std": NaN,
+              "label": NaN,
+              "tissue_class": null
+            },
+            {
+              "domain": "faces",
+              "file": "faces/000005.png",
+              "source": "celeba",
+              "source_split": "all",
+              "source_id": "celeba_000005",
+              "text": null,
+              "tile": 0,
+              "native_w": 178,
+              "native_h": 218,
+              "size": 256,
+              "split": "train",
+              "tile_x0_native": NaN,
+              "ink": NaN,
+              "tile_y0_native": NaN,
+              "std": NaN,
+              "label": NaN,
+              "tissue_class": null
+            },
+            {
+              "domain": "faces",
+              "file": "faces/000006.png",
+              "source": "celeba",
+              "source_split": "all",
+              "source_id": "celeba_000006",
+              "text": null,
+              "tile": 0,
+              "native_w": 178,
+              "native_h": 218,
+              "size": 256,
+              "split": "train",
+              "tile_x0_native": NaN,
+              "ink": NaN,
+              "tile_y0_native": NaN,
+              "std": NaN,
+              "label": NaN,
+              "tissue_class": null
+            },
+            {
+              "domain": "faces",
+              "file": "faces/000007.png",
+              "source": "celeba",
+              "source_split": "all",
+              "source_id": "celeba_000007",
+              "text": null,
+              "tile": 0,
+              "native_w": 178,
+              "native_h": 218,
+              "size": 256,
+              "split": "train",
+              "tile_x0_native": NaN,
+              "ink": NaN,
+              "tile_y0_native": NaN,
+              "std": NaN,
+              "label": NaN,
+              "tissue_class": null
+            }
+          ],
+          "read_at": "2026-12-01T14:21:19+00:00",
+          "local_copy": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/datasets/ds-image-corpus-256/metadata_table.parquet",
+          "sample_csv": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/datasets/ds-image-corpus-256/table_sample.csv",
+          "path_relative": "data/processed/image_corpus_256/index.parquet",
+          "local_copy_relative": ".harness/datasets/ds-image-corpus-256/metadata_table.parquet"
+        },
+        "previews": [
+          {
+            "path": ".harness/datasets/ds-image-corpus-256/preview_grid.png",
+            "role": "grid",
+            "mode": "files"
+          },
+          {
+            "path": ".harness/datasets/ds-image-corpus-256/previews/asset_0_image_corpus_samples.png",
+            "role": "asset",
+            "source": "docs/assets/image_corpus_samples.png"
+          }
+        ],
+        "stats": {
+          "by_domain": {
+            "faces": 202599,
+            "medical": 100000,
+            "text": 96813,
+            "natural": 37227
+          },
+          "by_split": {
+            "train": 436639
+          },
+          "by_source": {
+            "celeba": 202599,
+            "nct_crc_he": 100000,
+            "iam": 96813,
+            "div2k_train": 37227
+          },
+          "disk": {
+            "files": 200000,
+            "bytes": 6907890278,
+            "bytes_human": "6.4 GiB",
+            "truncated": true,
+            "max_files": 200000
+          }
+        },
+        "source_url": null,
+        "license": "composite (CelebA / IAM-line / DIV2K / medical); see data/raw/MANIFEST.json",
+        "tags": [
+          "clean",
+          "corpus",
+          "256x256",
+          "faces",
+          "text",
+          "natural",
+          "medical"
+        ],
+        "updated_at": "2026-12-01T14:21:26+00:00",
+        "clearml_task_id": "offline-5679a1067d444ca2bfa8072920498b9a",
+        "clearml_dataset_id": null,
+        "clearml_offline": true,
+        "clearml_session_zip": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/clearml-cache/offline/offline-5679a1067d444ca2bfa8072920498b9a.zip"
+      },
+      "detail": {
+        "status": "",
+        "rows": 436639,
+        "columns": 17,
+        "previews": 2,
+        "path": "data/processed/image_corpus_256",
+        "clearml_task_id": "offline-5679a1067d444ca2bfa8072920498b9a"
+      }
+    },
+    {
+      "id": "ds-minibench",
+      "kind": "dataset",
+      "name": "minibench",
+      "status": "",
+      "data": {
+        "kind": "benchmark",
+        "path": "data/processed/minibench",
+        "description": "Пилот мини-бенча: 30 чистых и 240 размытых изображений, 8 условий деградации (ideal, gauss, defocus, astigmatism, coma, spherical, mixed DeAbe).",
+        "metadata_table": {
+          "path": "/home/alex/Documents/GitHub/bfm_psf_ir/data/processed/minibench/index.jsonl",
+          "format": "jsonl",
+          "rows": 240,
+          "columns": 12,
+          "column_names": [
+            "sample_id",
+            "domain",
+            "condition",
+            "family",
+            "sharp",
+            "blurred",
+            "psf",
+            "noise_sigma",
+            "text",
+            "source",
+            "source_index",
+            "meta"
+          ],
+          "dtypes": {
+            "sample_id": "object",
+            "domain": "object",
+            "condition": "object",
+            "family": "object",
+            "sharp": "object",
+            "blurred": "object",
+            "psf": "object",
+            "noise_sigma": "float64",
+            "text": "object",
+            "source": "object",
+            "source_index": "int64",
+            "meta": "object"
+          },
+          "null_counts": {
+            "sample_id": 0,
+            "domain": 0,
+            "condition": 0,
+            "family": 0,
+            "sharp": 0,
+            "blurred": 0,
+            "psf": 0,
+            "noise_sigma": 0,
+            "text": 160,
+            "source": 0,
+            "source_index": 0,
+            "meta": 0
+          },
+          "cardinality": {
+            "domain": 3,
+            "source": 12,
+            "family": 3,
+            "condition": 8
+          },
+          "schema_hash": "580d4c445e9e96ed",
+          "sha256": "e61f25d5c3f80cfed03c7a98f9ac20a913586ad50db7f7523841b6c067cc0886",
+          "size_bytes": 110412,
+          "sample": [
+            {
+              "sample_id": "celeba_00000",
+              "domain": "faces",
+              "condition": "ideal",
+              "family": "none",
+              "sharp": "faces/sharp/celeba_00000.png",
+              "blurred": "faces/blurred/ideal/celeba_00000.png",
+              "psf": "psfs/ideal.npy",
+              "noise_sigma": 0.01,
+              "text": null,
+              "source": "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/celeba/train-00000-of-00003.parquet",
+              "source_index": 0,
+              "meta": {
+                "crop_y": 54,
+                "crop_x": 0,
+                "crop": 160
+              }
+            },
+            {
+              "sample_id": "celeba_00000",
+              "domain": "faces",
+              "condition": "gauss_s1.5",
+              "family": "gaussian",
+              "sharp": "faces/sharp/celeba_00000.png",
+              "blurred": "faces/blurred/gauss_s1.5/celeba_00000.png",
+              "psf": "psfs/gauss_s1.5.npy",
+              "noise_sigma": 0.01,
+              "text": null,
+              "source": "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/celeba/train-00000-of-00003.parquet",
+              "source_index": 0,
+              "meta": {
+                "crop_y": 54,
+                "crop_x": 0,
+                "crop": 160
+              }
+            },
+            {
+              "sample_id": "celeba_00000",
+              "domain": "faces",
+              "condition": "gauss_s2.5",
+              "family": "gaussian",
+              "sharp": "faces/sharp/celeba_00000.png",
+              "blurred": "faces/blurred/gauss_s2.5/celeba_00000.png",
+              "psf": "psfs/gauss_s2.5.npy",
+              "noise_sigma": 0.01,
+              "text": null,
+              "source": "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/celeba/train-00000-of-00003.parquet",
+              "source_index": 0,
+              "meta": {
+                "crop_y": 54,
+                "crop_x": 0,
+                "crop": 160
+              }
+            },
+            {
+              "sample_id": "celeba_00000",
+              "domain": "faces",
+              "condition": "z_defocus_r0.8",
+              "family": "zernike",
+              "sharp": "faces/sharp/celeba_00000.png",
+              "blurred": "faces/blurred/z_defocus_r0.8/celeba_00000.png",
+              "psf": "psfs/z_defocus_r0.8.npy",
+              "noise_sigma": 0.01,
+              "text": null,
+              "source": "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/celeba/train-00000-of-00003.parquet",
+              "source_index": 0,
+              "meta": {
+                "crop_y": 54,
+                "crop_x": 0,
+                "crop": 160
+              }
+            },
+            {
+              "sample_id": "celeba_00000",
+              "domain": "faces",
+              "condition": "z_astig_r0.8",
+              "family": "zernike",
+              "sharp": "faces/sharp/celeba_00000.png",
+              "blurred": "faces/blurred/z_astig_r0.8/celeba_00000.png",
+              "psf": "psfs/z_astig_r0.8.npy",
+              "noise_sigma": 0.01,
+              "text": null,
+              "source": "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/celeba/train-00000-of-00003.parquet",
+              "source_index": 0,
+              "meta": {
+                "crop_y": 54,
+                "crop_x": 0,
+                "crop": 160
+              }
+            },
+            {
+              "sample_id": "celeba_00000",
+              "domain": "faces",
+              "condition": "z_coma_r0.8",
+              "family": "zernike",
+              "sharp": "faces/sharp/celeba_00000.png",
+              "blurred": "faces/blurred/z_coma_r0.8/celeba_00000.png",
+              "psf": "psfs/z_coma_r0.8.npy",
+              "noise_sigma": 0.01,
+              "text": null,
+              "source": "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/celeba/train-00000-of-00003.parquet",
+              "source_index": 0,
+              "meta": {
+                "crop_y": 54,
+                "crop_x": 0,
+                "crop": 160
+              }
+            },
+            {
+              "sample_id": "celeba_00000",
+              "domain": "faces",
+              "condition": "z_spherical_r0.8",
+              "family": "zernike",
+              "sharp": "faces/sharp/celeba_00000.png",
+              "blurred": "faces/blurred/z_spherical_r0.8/celeba_00000.png",
+              "psf": "psfs/z_spherical_r0.8.npy",
+              "noise_sigma": 0.01,
+              "text": null,
+              "source": "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/celeba/train-00000-of-00003.parquet",
+              "source_index": 0,
+              "meta": {
+                "crop_y": 54,
+                "crop_x": 0,
+                "crop": 160
+              }
+            },
+            {
+              "sample_id": "celeba_00000",
+              "domain": "faces",
+              "condition": "z_mix_deabe",
+              "family": "zernike",
+              "sharp": "faces/sharp/celeba_00000.png",
+              "blurred": "faces/blurred/z_mix_deabe/celeba_00000.png",
+              "psf": "psfs/z_mix_deabe.npy",
+              "noise_sigma": 0.01,
+              "text": null,
+              "source": "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/celeba/train-00000-of-00003.parquet",
+              "source_index": 0,
+              "meta": {
+                "crop_y": 54,
+                "crop_x": 0,
+                "crop": 160
+              }
+            }
+          ],
+          "read_at": "2026-12-01T14:21:33+00:00",
+          "local_copy": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/datasets/ds-minibench/metadata_table.jsonl",
+          "sample_csv": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/datasets/ds-minibench/table_sample.csv",
+          "path_relative": "data/processed/minibench/index.jsonl",
+          "local_copy_relative": ".harness/datasets/ds-minibench/metadata_table.jsonl"
+        },
+        "previews": [
+          {
+            "path": ".harness/datasets/ds-minibench/preview_grid.png",
+            "role": "grid",
+            "mode": "pairs"
+          },
+          {
+            "path": ".harness/datasets/ds-minibench/previews/asset_0_minibench_pilot.png",
+            "role": "asset",
+            "source": "docs/assets/minibench_pilot.png"
+          }
+        ],
+        "stats": {
+          "by_domain": {
+            "faces": 80,
+            "text": 80,
+            "natural": 80
+          },
+          "by_source": {
+            "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/celeba/train-00000-of-00003.parquet": 80,
+            "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/iam_line/test.parquet": 80,
+            "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/div2k_val/DIV2K_valid_HR/0801.png": 8,
+            "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/div2k_val/DIV2K_valid_HR/0802.png": 8,
+            "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/div2k_val/DIV2K_valid_HR/0803.png": 8,
+            "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/div2k_val/DIV2K_valid_HR/0804.png": 8,
+            "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/div2k_val/DIV2K_valid_HR/0805.png": 8,
+            "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/div2k_val/DIV2K_valid_HR/0806.png": 8,
+            "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/div2k_val/DIV2K_valid_HR/0807.png": 8,
+            "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/div2k_val/DIV2K_valid_HR/0808.png": 8,
+            "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/div2k_val/DIV2K_valid_HR/0809.png": 8,
+            "/home/alex/Documents/GitHub/bfm_psf_ir/data/raw/div2k_val/DIV2K_valid_HR/0810.png": 8
+          },
+          "by_condition": {
+            "ideal": 30,
+            "gauss_s1.5": 30,
+            "gauss_s2.5": 30,
+            "z_defocus_r0.8": 30,
+            "z_astig_r0.8": 30,
+            "z_coma_r0.8": 30,
+            "z_spherical_r0.8": 30,
+            "z_mix_deabe": 30
+          },
+          "by_family": {
+            "zernike": 150,
+            "gaussian": 60,
+            "none": 30
+          },
+          "disk": {
+            "files": 288,
+            "bytes": 64444830,
+            "bytes_human": "61.5 MiB",
+            "truncated": false,
+            "max_files": 200000
+          }
+        },
+        "source_url": null,
+        "license": "composite; see data/raw/MANIFEST.json",
+        "tags": [
+          "benchmark",
+          "pilot",
+          "degradation"
+        ],
+        "updated_at": "2026-12-01T14:21:34+00:00",
+        "clearml_task_id": "offline-d2be0f1ed9f042d7a11eacdf24cb3726",
+        "clearml_dataset_id": null,
+        "clearml_offline": true,
+        "clearml_session_zip": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/clearml-cache/offline/offline-d2be0f1ed9f042d7a11eacdf24cb3726.zip"
+      },
+      "detail": {
+        "status": "",
+        "rows": 240,
+        "columns": 12,
+        "previews": 2,
+        "path": "data/processed/minibench",
+        "clearml_task_id": "offline-d2be0f1ed9f042d7a11eacdf24cb3726"
+      }
+    },
+    {
+      "id": "ds-psf-micro-grid-10k",
+      "kind": "dataset",
+      "name": "psf_micro_grid_10k",
+      "status": "",
+      "data": {
+        "kind": "psf_grid",
+        "path": "data/processed/psf_micro_grid_10k",
+        "description": "10 000 PSF 161×161, grid-дизайн: objective × aberration family × severity × depth bin × pinhole; метаданные и visuals/*.png.",
+        "metadata_table": {
+          "path": "/home/alex/Documents/GitHub/bfm_psf_ir/data/processed/psf_micro_grid_10k/metadata.parquet",
+          "format": "parquet",
+          "rows": 10000,
+          "columns": 38,
+          "column_names": [
+            "domain",
+            "objective",
+            "immersion",
+            "medium",
+            "fluorophore",
+            "na",
+            "wavelength_nm",
+            "pixel_nm",
+            "n_s",
+            "n_i",
+            "n_g",
+            "t_g_nm",
+            "sample_thickness_um",
+            "z_um",
+            "z_max_um",
+            "gibson_lanni",
+            "polychromatic",
+            "bandwidth_nm",
+            "imaging_mode",
+            "pinhole_au",
+            "pinhole_radius_px",
+            "rms_rad",
+            "strehl_zernike",
+            "n_modes",
+            "prior",
+            "coeff_raw_osa",
+            "design",
+            "grid_family",
+            "grid_severity",
+            "grid_sign",
+            "depth_bin",
+            "grid_index",
+            "field_points",
+            "field_variation",
+            "psf_shape",
+            "index",
+            "visual",
+            "split"
+          ],
+          "dtypes": {
+            "domain": "object",
+            "objective": "object",
+            "immersion": "object",
+            "medium": "object",
+            "fluorophore": "object",
+            "na": "float64",
+            "wavelength_nm": "float64",
+            "pixel_nm": "float64",
+            "n_s": "float64",
+            "n_i": "float64",
+            "n_g": "float64",
+            "t_g_nm": "float64",
+            "sample_thickness_um": "float64",
+            "z_um": "float64",
+            "z_max_um": "float64",
+            "gibson_lanni": "bool",
+            "polychromatic": "bool",
+            "bandwidth_nm": "float64",
+            "imaging_mode": "object",
+            "pinhole_au": "float64",
+            "pinhole_radius_px": "float64",
+            "rms_rad": "float64",
+            "strehl_zernike": "float64",
+            "n_modes": "int64",
+            "prior": "object",
+            "coeff_raw_osa": "object",
+            "design": "object",
+            "grid_family": "object",
+            "grid_severity": "float64",
+            "grid_sign": "float64",
+            "depth_bin": "int64",
+            "grid_index": "int64",
+            "field_points": "object",
+            "field_variation": "float64",
+            "psf_shape": "object",
+            "index": "int64",
+            "visual": "object",
+            "split": "object"
+          },
+          "null_counts": {
+            "domain": 0,
+            "objective": 0,
+            "immersion": 0,
+            "medium": 0,
+            "fluorophore": 0,
+            "na": 0,
+            "wavelength_nm": 0,
+            "pixel_nm": 0,
+            "n_s": 0,
+            "n_i": 0,
+            "n_g": 0,
+            "t_g_nm": 0,
+            "sample_thickness_um": 0,
+            "z_um": 0,
+            "z_max_um": 0,
+            "gibson_lanni": 0,
+            "polychromatic": 0,
+            "bandwidth_nm": 0,
+            "imaging_mode": 0,
+            "pinhole_au": 5000,
+            "pinhole_radius_px": 5000,
+            "rms_rad": 0,
+            "strehl_zernike": 0,
+            "n_modes": 0,
+            "prior": 0,
+            "coeff_raw_osa": 0,
+            "design": 0,
+            "grid_family": 0,
+            "grid_severity": 0,
+            "grid_sign": 0,
+            "depth_bin": 0,
+            "grid_index": 0,
+            "field_points": 0,
+            "field_variation": 0,
+            "psf_shape": 0,
+            "index": 0,
+            "visual": 0,
+            "split": 0
+          },
+          "cardinality": {
+            "domain": 1,
+            "split": 1,
+            "imaging_mode": 2,
+            "objective": 10,
+            "grid_family": 8
+          },
+          "schema_hash": "d3dd019b00dbaf1b",
+          "sha256": "5e0a86a0dbecfa15793aba3b721cf41396d73b7423d9929447ad356ef7b918aa",
+          "size_bytes": 656917,
+          "sample": [
+            {
+              "domain": "microscopy",
+              "objective": "air_10x",
+              "immersion": "air",
+              "medium": "pbs",
+              "fluorophore": "DAPI",
+              "na": 0.3,
+              "wavelength_nm": 461.0,
+              "pixel_nm": 192.08333333333334,
+              "n_s": 1.33,
+              "n_i": 1.0,
+              "n_g": 1.515,
+              "t_g_nm": 160000.0,
+              "sample_thickness_um": 5.0,
+              "z_um": 0.0,
+              "z_max_um": 5.0,
+              "gibson_lanni": true,
+              "polychromatic": false,
+              "bandwidth_nm": 0.0,
+              "imaging_mode": "widefield",
+              "pinhole_au": NaN,
+              "pinhole_radius_px": NaN,
+              "rms_rad": 0.0,
+              "strehl_zernike": 1.0,
+              "n_modes": 0,
+              "prior": "deabe",
+              "coeff_raw_osa": "{}",
+              "design": "grid",
+              "grid_family": "none",
+              "grid_severity": 0.25,
+              "grid_sign": 1.0,
+              "depth_bin": 0,
+              "grid_index": 0,
+              "field_points": [
+                1,
+                1
+              ],
+              "field_variation": 0.0,
+              "psf_shape": [
+                1,
+                1,
+                161,
+                161
+              ],
+              "index": 0,
+              "visual": "visuals/00000.png",
+              "split": "all"
+            },
+            {
+              "domain": "microscopy",
+              "objective": "air_20x",
+              "immersion": "air",
+              "medium": "glycerol",
+              "fluorophore": "FITC",
+              "na": 0.5,
+              "wavelength_nm": 519.0,
+              "pixel_nm": 194.625,
+              "n_s": 1.45,
+              "n_i": 1.0,
+              "n_g": 1.515,
+              "t_g_nm": 170000.0,
+              "sample_thickness_um": 27.5,
+              "z_um": 0.0,
+              "z_max_um": 27.5,
+              "gibson_lanni": true,
+              "polychromatic": true,
+              "bandwidth_nm": 30.0,
+              "imaging_mode": "confocal",
+              "pinhole_au": 1.5,
+              "pinhole_radius_px": 4.88,
+              "rms_rad": 0.0,
+              "strehl_zernike": 1.0,
+              "n_modes": 0,
+              "prior": "deabe",
+              "coeff_raw_osa": "{}",
+              "design": "grid",
+              "grid_family": "none",
+              "grid_severity": 0.25,
+              "grid_sign": 1.0,
+              "depth_bin": 0,
+              "grid_index": 1,
+              "field_points": [
+                1,
+                1
+              ],
+              "field_variation": 0.0,
+              "psf_shape": [
+                1,
+                1,
+                161,
+                161
+              ],
+              "index": 1,
+              "visual": "visuals/00001.png",
+              "split": "all"
+            },
+            {
+              "domain": "microscopy",
+              "objective": "air_40x",
+              "immersion": "air",
+              "medium": "water",
+              "fluorophore": "TexasRed",
+              "na": 0.75,
+              "wavelength_nm": 615.0,
+              "pixel_nm": 179.375,
+              "n_s": 1.33,
+              "n_i": 1.0,
+              "n_g": 1.515,
+              "t_g_nm": 165000.0,
+              "sample_thickness_um": 16.25,
+              "z_um": 0.0,
+              "z_max_um": 16.25,
+              "gibson_lanni": true,
+              "polychromatic": true,
+              "bandwidth_nm": 22.5,
+              "imaging_mode": "confocal",
+              "pinhole_au": 1.5,
+              "pinhole_radius_px": 4.182857142857143,
+              "rms_rad": 0.0,
+              "strehl_zernike": 1.0,
+              "n_modes": 0,
+              "prior": "deabe",
+              "coeff_raw_osa": "{}",
+              "design": "grid",
+              "grid_family": "none",
+              "grid_severity": 0.25,
+              "grid_sign": -1.0,
+              "depth_bin": 0,
+              "grid_index": 2,
+              "field_points": [
+                1,
+                1
+              ],
+              "field_variation": 0.0,
+              "psf_shape": [
+                1,
+                1,
+                161,
+                161
+              ],
+              "index": 2,
+              "visual": "visuals/00002.png",
+              "split": "all"
+            },
+            {
+              "domain": "microscopy",
+              "objective": "water_40x",
+              "immersion": "water",
+              "medium": "mount",
+              "fluorophore": "GFP",
+              "na": 1.1,
+              "wavelength_nm": 509.0,
+              "pixel_nm": 72.30113636363636,
+              "n_s": 1.47,
+              "n_i": 1.33,
+              "n_g": 1.515,
+              "t_g_nm": 175000.0,
+              "sample_thickness_um": 38.75,
+              "z_um": 0.0,
+              "z_max_um": 38.75,
+              "gibson_lanni": true,
+              "polychromatic": false,
+              "bandwidth_nm": 0.0,
+              "imaging_mode": "widefield",
+              "pinhole_au": NaN,
+              "pinhole_radius_px": NaN,
+              "rms_rad": 0.0,
+              "strehl_zernike": 1.0,
+              "n_modes": 0,
+              "prior": "deabe",
+              "coeff_raw_osa": "{}",
+              "design": "grid",
+              "grid_family": "none",
+              "grid_severity": 0.25,
+              "grid_sign": -1.0,
+              "depth_bin": 0,
+              "grid_index": 3,
+              "field_points": [
+                1,
+                1
+              ],
+              "field_variation": 0.0,
+              "psf_shape": [
+                1,
+                1,
+                161,
+                161
+              ],
+              "index": 3,
+              "visual": "visuals/00003.png",
+              "split": "all"
+            },
+            {
+              "domain": "microscopy",
+              "objective": "water_60x",
+              "immersion": "water",
+              "medium": "water",
+              "fluorophore": "TexasRed",
+              "na": 1.2,
+              "wavelength_nm": 615.0,
+              "pixel_nm": 88.0859375,
+              "n_s": 1.33,
+              "n_i": 1.33,
+              "n_g": 1.515,
+              "t_g_nm": 167500.0,
+              "sample_thickness_um": 33.125,
+              "z_um": 0.0,
+              "z_max_um": 33.125,
+              "gibson_lanni": true,
+              "polychromatic": true,
+              "bandwidth_nm": 41.25,
+              "imaging_mode": "confocal",
+              "pinhole_au": 0.6,
+              "pinhole_radius_px": 2.1294545454545455,
+              "rms_rad": 0.0,
+              "strehl_zernike": 1.0,
+              "n_modes": 0,
+              "prior": "deabe",
+              "coeff_raw_osa": "{}",
+              "design": "grid",
+              "grid_family": "none",
+              "grid_severity": 0.25,
+              "grid_sign": 1.0,
+              "depth_bin": 0,
+              "grid_index": 4,
+              "field_points": [
+                1,
+                1
+              ],
+              "field_variation": 0.0,
+              "psf_shape": [
+                1,
+                1,
+                161,
+                161
+              ],
+              "index": 4,
+              "visual": "visuals/00004.png",
+              "split": "all"
+            },
+            {
+              "domain": "microscopy",
+              "objective": "glycerol_63x",
+              "immersion": "glycerol",
+              "medium": "pbs",
+              "fluorophore": "Alexa647",
+              "na": 1.3,
+              "wavelength_nm": 668.0,
+              "pixel_nm": 120.4326923076923,
+              "n_s": 1.33,
+              "n_i": 1.45,
+              "n_g": 1.515,
+              "t_g_nm": 177500.0,
+              "sample_thickness_um": 10.625,
+              "z_um": 0.0,
+              "z_max_um": 10.625,
+              "gibson_lanni": true,
+              "polychromatic": false,
+              "bandwidth_nm": 0.0,
+              "imaging_mode": "confocal",
+              "pinhole_au": 1.0,
+              "pinhole_radius_px": 2.6026666666666665,
+              "rms_rad": 0.0,
+              "strehl_zernike": 1.0,
+              "n_modes": 0,
+              "prior": "deabe",
+              "coeff_raw_osa": "{}",
+              "design": "grid",
+              "grid_family": "none",
+              "grid_severity": 0.25,
+              "grid_sign": 1.0,
+              "depth_bin": 0,
+              "grid_index": 5,
+              "field_points": [
+                1,
+                1
+              ],
+              "field_variation": 0.0,
+              "psf_shape": [
+                1,
+                1,
+                161,
+                161
+              ],
+              "index": 5,
+              "visual": "visuals/00005.png",
+              "split": "all"
+            },
+            {
+              "domain": "microscopy",
+              "objective": "oil_40x",
+              "immersion": "oil",
+              "medium": "pbs",
+              "fluorophore": "YFP",
+              "na": 1.3,
+              "wavelength_nm": 527.0,
+              "pixel_nm": 82.34375,
+              "n_s": 1.33,
+              "n_i": 1.515,
+              "n_g": 1.515,
+              "t_g_nm": 162500.0,
+              "sample_thickness_um": 44.375,
+              "z_um": 0.0,
+              "z_max_um": 15.0,
+              "gibson_lanni": true,
+              "polychromatic": false,
+              "bandwidth_nm": 0.0,
+              "imaging_mode": "confocal",
+              "pinhole_au": 0.6,
+              "pinhole_radius_px": 1.8018461538461539,
+              "rms_rad": 0.0,
+              "strehl_zernike": 1.0,
+              "n_modes": 0,
+              "prior": "deabe",
+              "coeff_raw_osa": "{}",
+              "design": "grid",
+              "grid_family": "none",
+              "grid_severity": 0.25,
+              "grid_sign": -1.0,
+              "depth_bin": 0,
+              "grid_index": 6,
+              "field_points": [
+                1,
+                1
+              ],
+              "field_variation": 0.0,
+              "psf_shape": [
+                1,
+                1,
+                161,
+                161
+              ],
+              "index": 6,
+              "visual": "visuals/00006.png",
+              "split": "all"
+            },
+            {
+              "domain": "microscopy",
+              "objective": "oil_60x",
+              "immersion": "oil",
+              "medium": "pbs",
+              "fluorophore": "YFP",
+              "na": 1.4,
+              "wavelength_nm": 527.0,
+              "pixel_nm": 52.93526785714286,
+              "n_s": 1.33,
+              "n_i": 1.515,
+              "n_g": 1.515,
+              "t_g_nm": 172500.0,
+              "sample_thickness_um": 21.875,
+              "z_um": 0.0,
+              "z_max_um": 10.0,
+              "gibson_lanni": true,
+              "polychromatic": true,
+              "bandwidth_nm": 18.75,
+              "imaging_mode": "confocal",
+              "pinhole_au": 1.5,
+              "pinhole_radius_px": 6.506666666666668,
+              "rms_rad": 0.0,
+              "strehl_zernike": 1.0,
+              "n_modes": 0,
+              "prior": "deabe",
+              "coeff_raw_osa": "{}",
+              "design": "grid",
+              "grid_family": "none",
+              "grid_severity": 0.25,
+              "grid_sign": 1.0,
+              "depth_bin": 0,
+              "grid_index": 7,
+              "field_points": [
+                1,
+                1
+              ],
+              "field_variation": 0.0,
+              "psf_shape": [
+                1,
+                1,
+                161,
+                161
+              ],
+              "index": 7,
+              "visual": "visuals/00007.png",
+              "split": "all"
+            }
+          ],
+          "read_at": "2026-12-01T14:21:31+00:00",
+          "local_copy": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/datasets/ds-psf-micro-grid-10k/metadata_table.parquet",
+          "sample_csv": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/datasets/ds-psf-micro-grid-10k/table_sample.csv",
+          "path_relative": "data/processed/psf_micro_grid_10k/metadata.parquet",
+          "local_copy_relative": ".harness/datasets/ds-psf-micro-grid-10k/metadata_table.parquet"
+        },
+        "previews": [
+          {
+            "path": ".harness/datasets/ds-psf-micro-grid-10k/preview_grid.png",
+            "role": "grid",
+            "mode": "visuals"
+          },
+          {
+            "path": ".harness/datasets/ds-psf-micro-grid-10k/previews/asset_0_psf_grid_10k_preview.png",
+            "role": "asset",
+            "source": "docs/assets/psf_grid_10k_preview.png"
+          }
+        ],
+        "stats": {
+          "by_domain": {
+            "microscopy": 10000
+          },
+          "by_split": {
+            "all": 10000
+          },
+          "by_objective": {
+            "air_10x": 1000,
+            "air_20x": 1000,
+            "air_40x": 1000,
+            "water_40x": 1000,
+            "water_60x": 1000,
+            "glycerol_63x": 1000,
+            "oil_40x": 1000,
+            "oil_60x": 1000,
+            "oil_100x": 1000,
+            "silicone_63x": 1000
+          },
+          "by_imaging_mode": {
+            "widefield": 5000,
+            "confocal": 5000
+          },
+          "by_grid_family": {
+            "none": 1250,
+            "defocus": 1250,
+            "astigmatism": 1250,
+            "coma": 1250,
+            "trefoil": 1250,
+            "spherical": 1250,
+            "mixed_low": 1250,
+            "mixed_all": 1250
+          },
+          "disk": {
+            "files": 10003,
+            "bytes": 1225739792,
+            "bytes_human": "1.1 GiB",
+            "truncated": false,
+            "max_files": 200000
+          }
+        },
+        "source_url": null,
+        "license": "generated in-project (see docs/01-datasets-and-psf-plan.md)",
+        "tags": [
+          "psf",
+          "microscopy",
+          "zernike",
+          "grid"
+        ],
+        "updated_at": "2026-12-01T14:21:32+00:00",
+        "clearml_task_id": "offline-6d28763294994a62800d5980eb5b8b65",
+        "clearml_dataset_id": null,
+        "clearml_offline": true,
+        "clearml_session_zip": "/home/alex/Documents/GitHub/bfm_psf_ir/.harness/clearml-cache/offline/offline-6d28763294994a62800d5980eb5b8b65.zip"
+      },
+      "detail": {
+        "status": "",
+        "rows": 10000,
+        "columns": 38,
+        "previews": 2,
+        "path": "data/processed/psf_micro_grid_10k",
+        "clearml_task_id": "offline-6d28763294994a62800d5980eb5b8b65"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "src": "project-bfm-psf-ir",
+      "dst": "ds-image-corpus-256",
+      "kind": "CONTAINS",
+      "data": {},
+      "created_at": "2026-12-01T14:21:26+00:00"
+    },
+    {
+      "src": "project-bfm-psf-ir",
+      "dst": "ds-psf-micro-grid-10k",
+      "kind": "CONTAINS",
+      "data": {},
+      "created_at": "2026-12-01T14:21:32+00:00"
+    },
+    {
+      "src": "project-bfm-psf-ir",
+      "dst": "ds-minibench",
+      "kind": "CONTAINS",
+      "data": {},
+      "created_at": "2026-12-01T14:21:34+00:00"
+    },
+    {
+      "src": "exp-psf-vae-cnn-smoke",
+      "dst": "ds-image-corpus-256",
+      "kind": "USES_DATASET",
+      "data": {
+        "role": "corpus"
+      },
+      "created_at": "2026-12-01T14:21:36+00:00"
+    },
+    {
+      "src": "exp-psf-vae-cnn-smoke",
+      "dst": "ds-psf-micro-grid-10k",
+      "kind": "USES_DATASET",
+      "data": {
+        "role": "psf"
+      },
+      "created_at": "2026-12-01T14:21:36+00:00"
+    },
+    {
+      "src": "exp-psf-vae-cnn-smoke",
+      "dst": "run-20261201-172136-39c1",
+      "kind": "HAS_RUN",
+      "data": {},
+      "created_at": "2026-12-01T14:21:36+00:00"
+    },
+    {
+      "src": "hyp-cnn-vae-learns-psf",
+      "dst": "exp-psf-vae-cnn-smoke",
+      "kind": "TESTED_BY",
+      "data": {},
+      "created_at": "2026-12-01T14:21:36+00:00"
+    },
+    {
+      "src": "project-bfm-psf-ir",
+      "dst": "task-psf-vae",
+      "kind": "CONTAINS",
+      "data": {},
+      "created_at": "2026-12-01T14:21:36+00:00"
+    },
+    {
+      "src": "task-psf-vae",
+      "dst": "hyp-cnn-vae-learns-psf",
+      "kind": "HAS_HYPOTHESIS",
+      "data": {},
+      "created_at": "2026-12-01T14:21:36+00:00"
+    }
+  ],
+  "counts": {
+    "project": 1,
+    "task": 1,
+    "hypothesis": 1,
+    "experiment": 1,
+    "run": 1,
+    "dataset": 3,
+    "edges": 9
+  }
+}

@@ -1,0 +1,7 @@
+experiment: exp-psf-vae-cnn-smoke
+verdict: inconclusive
+conclusion: 'Smoke-прогон (2 эпохи, 8 train-изображений): цикл логирования и графа
+  проверен, но для проверки гипотезы нужен прогон ≥20 эпох на полном сплите.'
+author: demo
+date: '2026-12-01'
+clearml_task_id: offline-7b2eac63159f48d1a1320cb6d97da4b3

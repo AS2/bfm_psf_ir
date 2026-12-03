@@ -1,0 +1,24 @@
+# Experiment harness configuration.
+#
+# backend: auto | local | clearml
+#   auto    -> ClearML if the SDK is importable, otherwise local only
+#   local   -> no ClearML imports, SQLite graph only
+#   clearml -> require ClearML (falls back to local with a warning on failure)
+project: bfm_psf_ir
+root: .harness
+backend: auto
+
+clearml:
+  # auto | offline | online | disabled
+  #   auto = online when a server/conf is configured, offline otherwise
+  mode: auto
+  project: bfm_psf_ir
+  cache_dir: null             # null -> <root>/clearml-cache, or a path
+  upload_datasets: false      # also create a full ClearML Dataset (online only)
+  upload_checkpoints: false   # large .pt files are opt-in
+  api_host: null              # e.g. http://clearml.example:8008
+  web_host: null              # e.g. http://clearml.example:8080
+  files_host: null
+
+graph:
+  export_dir: docs/knowledge-graph

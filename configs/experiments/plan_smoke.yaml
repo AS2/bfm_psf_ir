@@ -1,0 +1,5 @@
+# План: последовательный цикл экспериментов.
+#   python scripts/harness.py loop configs/experiments/plan_smoke.yaml
+experiments:
+  - configs/experiments/psf_vae_cnn.yaml
+  - configs/experiments/psf_vae_fno.yaml

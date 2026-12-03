@@ -1,0 +1,12 @@
+id: task-psf-vae
+name: 'PSF-VAE: восстановление PSF по размытому изображению'
+network_purpose: Оценивать PSF (161×161) по размытому изображению для blind deblurring
+  и анализа неопределённости IR-моделей.
+input_kind: размытое изображение x (1×256×256) + метаданные съёмки (12 чисел)
+output_kind: PSF h (1×161×161) + латент z
+description: Conditional VAE над полным тензором PSF; forward reconstruction, weighted
+  OTF, KL и RKD.
+tags:
+- psf
+- vae
+- microscopy

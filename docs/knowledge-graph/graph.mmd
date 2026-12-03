@@ -1,0 +1,18 @@
+graph LR
+    n0[["bfm_psf_ir"]]
+    n1["PSF-VAE: восстановление PSF по размытому изображению"]
+    n2{{"CNN-энкодер PSF-VAE уже за несколько эпох уменьшает weighted-OT…"}}
+    n3[/"psf-vae cnn smoke · несостоятельный"/]
+    n4(["run-20261201-172136-39c1 · 2 ep"])
+    n5[("image_corpus_256 · 436639 rows")]
+    n6[("minibench · 240 rows")]
+    n7[("psf_micro_grid_10k · 10000 rows")]
+    n0 -->|CONTAINS| n5
+    n0 -->|CONTAINS| n7
+    n0 -->|CONTAINS| n6
+    n3 -->|USES_DATASET (corpus)| n5
+    n3 -->|USES_DATASET (psf)| n7
+    n3 -->|HAS_RUN| n4
+    n2 -->|TESTED_BY| n3
+    n0 -->|CONTAINS| n1
+    n1 -->|HAS_HYPOTHESIS| n2

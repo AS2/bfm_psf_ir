@@ -1,0 +1,59 @@
+name: psf_camera_field
+optical:
+  domain: camera
+  na: {low: 0.10, high: 0.50}
+  wavelength_nm: {low: 450.0, high: 650.0}
+  pixel_factor: {low: 0.5, high: 1.5}
+  pixel_nm: null
+  n_s_values: [1.0]
+  n_i: 1.0
+  n_g: null
+  n_i0: null
+  n_g0: null
+  t_g_nm: 0.0
+  t_i0_nm: 100000.0
+  z_um: {low: 0.0, high: 0.0}
+  z_zero_prob: 1.0
+  polychromatic_prob: 0.3
+  bandwidth_nm: {low: 10.0, high: 40.0}
+  n_wavelengths: 3
+  gibson_lanni: false
+  apod_factor: true
+  defocus_raw_rad: null
+aberration:
+  prior: deabe
+  M: 14
+  bound: 0.5
+  bound_defocus: 1.5
+  bound_spherical: 1.5
+  zero_prob: 0.05
+  explicit_raw_osa: null
+  deabe_plus:
+    a_um: 0.05
+    defocus_um: 0.15
+    sphe_base_um: 0.10
+    sphe_range_um: 0.15
+    p_max: 15
+    high_order_from: 15
+    high_order_scale: 0.5
+render:
+  n_pix_pupil: 256
+  n_pix_psf: 161
+  device: cpu
+  torch_threads: 4
+  dtype: float32
+  center: true
+  normalize: true
+  sz_correction: true
+field:
+  points: [3, 3]
+  variation: 0.3
+dataset:
+  n_samples: 100
+  seed: 1
+  splits: {train: 0.8, val: 0.1, test: 0.1}
+  out_dir: data/processed/psf_camera_field
+  save_format: stack_npy
+  save_metadata: true
+  preview_count: 12
+  preview_path: docs/assets/psf_camera_field_preview.png

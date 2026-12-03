@@ -1,0 +1,110 @@
+name: psf_micro_grid_10k
+optical:
+  domain: microscopy
+
+  # Real objectives: NA and immersion are tied together.
+  objectives:
+    - {name: air_10x,      na: 0.30, n_i: 1.00,  immersion: air,      t_i0_nm: 100000, z_max_um: 80, weight: 1}
+    - {name: air_20x,      na: 0.50, n_i: 1.00,  immersion: air,      t_i0_nm: 100000, z_max_um: 70, weight: 1}
+    - {name: air_40x,      na: 0.75, n_i: 1.00,  immersion: air,      t_i0_nm: 100000, z_max_um: 60, weight: 1}
+    - {name: water_40x,    na: 1.10, n_i: 1.33,  immersion: water,    t_i0_nm: 100000, z_max_um: 50, weight: 1}
+    - {name: water_60x,    na: 1.20, n_i: 1.33,  immersion: water,    t_i0_nm: 100000, z_max_um: 40, weight: 1}
+    - {name: glycerol_63x, na: 1.30, n_i: 1.45,  immersion: glycerol, t_i0_nm: 100000, z_max_um: 20, weight: 1}
+    - {name: oil_40x,      na: 1.30, n_i: 1.515, immersion: oil,      t_i0_nm: 100000, z_max_um: 15, weight: 1}
+    - {name: oil_60x,      na: 1.40, n_i: 1.515, immersion: oil,      t_i0_nm: 100000, z_max_um: 10, weight: 2}
+    - {name: oil_100x,     na: 1.45, n_i: 1.515, immersion: oil,      t_i0_nm: 100000, z_max_um: 6, weight: 1}
+    - {name: silicone_63x, na: 1.30, n_i: 1.40,  immersion: silicone, t_i0_nm: 100000, z_max_um: 25, weight: 1}
+
+  media:
+    - {name: water,    n_s: 1.33, weight: 3}
+    - {name: pbs,      n_s: 1.33, weight: 2}
+    - {name: glycerol, n_s: 1.45, weight: 1}
+    - {name: mount,    n_s: 1.47, weight: 1}
+
+  fluorophores:
+    - {name: DAPI,     emission_nm: 461, weight: 1}
+    - {name: CFP,      emission_nm: 477, weight: 1}
+    - {name: GFP,      emission_nm: 509, weight: 3}
+    - {name: FITC,     emission_nm: 519, weight: 1}
+    - {name: YFP,      emission_nm: 527, weight: 1}
+    - {name: Cy3,      emission_nm: 570, weight: 2}
+    - {name: TRITC,    emission_nm: 580, weight: 1}
+    - {name: mCherry,  emission_nm: 610, weight: 2}
+    - {name: TexasRed, emission_nm: 615, weight: 1}
+    - {name: Cy5,      emission_nm: 670, weight: 2}
+    - {name: Alexa647, emission_nm: 668, weight: 1}
+
+  coverslip_t_g_nm: {low: 160000, high: 180000}
+  sample_thickness_um: {low: 5, high: 50}
+  z_um: {low: 0, high: 50}
+  z_zero_prob: 0.25
+
+  confocal_prob: 0.5
+  pinhole_au: {low: 0.6, high: 1.5}
+
+  polychromatic_prob: 0.7
+  bandwidth_nm: {low: 15, high: 45}
+  n_wavelengths: 3
+
+  pixel_factor: {low: 0.5, high: 1.0}
+  pixel_nm: null
+  n_g: 1.515
+  n_i0: null
+  n_g0: null
+  t_g_nm: 170000
+  t_i0_nm: 100000
+  gibson_lanni: true
+  apod_factor: true
+  defocus_raw_rad: null
+
+aberration:
+  prior: deabe
+  M: 20
+  bound_by_mode:
+    3: 0.55
+    5: 0.55
+    7: 0.45
+    8: 0.45
+    6: 0.30
+    9: 0.30
+    10: 0.20
+    14: 0.20
+    11: 0.30
+    13: 0.30
+    4: 0.20
+    12: 0.35
+  default_bound: 0.15
+  zero_prob: 0.05
+
+render:
+  n_pix_pupil: 256
+  n_pix_psf: 161
+  device: cpu
+  torch_threads: 4
+  dtype: float32
+  center: true
+  normalize: true
+  sz_correction: true
+
+field:
+  points: [1, 1]
+  variation: 0.0
+
+dataset:
+  n_samples: 10000
+  seed: 0
+  design: grid
+  splits: {}
+  grid:
+    families: [none, defocus, astigmatism, coma, trefoil, spherical, mixed_low, mixed_all]
+    severities: [0.25, 0.5, 0.75, 1.0, 1.25]
+    depth_bins: 5
+    pinhole_levels: [0.6, 0.8, 1.0, 1.2, 1.5]
+    fluorophore_subset: [DAPI, CFP, GFP, FITC, YFP, Cy3, mCherry, TexasRed, Cy5, Alexa647]
+  out_dir: data/processed/psf_micro_grid_10k
+  save_format: stack_npy
+  save_metadata: true
+  save_visuals: true
+  visual_size: 256
+  preview_count: 12
+  preview_path: docs/assets/psf_grid_10k_preview.png

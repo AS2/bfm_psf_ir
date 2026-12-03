@@ -1,0 +1,59 @@
+name: psf_example_explicit
+optical:
+  domain: microscopy
+  na: {low: 1.3, high: 1.3}
+  wavelength_nm: {low: 520.0, high: 520.0}
+  pixel_factor: {low: 1.0, high: 1.0}
+  pixel_nm: null
+  n_s_values: [1.33]
+  n_i: 1.515
+  n_g: null
+  n_i0: null
+  n_g0: null
+  t_g_nm: 170000.0
+  t_i0_nm: 100000.0
+  z_um: {low: 0.0, high: 0.0}
+  z_zero_prob: 1.0
+  polychromatic_prob: 0.0
+  bandwidth_nm: {low: 0.0, high: 0.0}
+  n_wavelengths: 1
+  gibson_lanni: true
+  apod_factor: true
+  defocus_raw_rad: null
+aberration:
+  prior: explicit
+  M: 14
+  bound: 0.5
+  bound_defocus: 1.5
+  bound_spherical: 1.5
+  zero_prob: 0.0
+  explicit_raw_osa: {4: 1.5, 5: -0.5, 12: 0.9}
+  deabe_plus:
+    a_um: 0.05
+    defocus_um: 0.15
+    sphe_base_um: 0.10
+    sphe_range_um: 0.15
+    p_max: 15
+    high_order_from: 15
+    high_order_scale: 0.5
+render:
+  n_pix_pupil: 512
+  n_pix_psf: 255
+  device: cpu
+  torch_threads: 4
+  dtype: float32
+  center: true
+  normalize: true
+  sz_correction: true
+field:
+  points: [1, 1]
+  variation: 0.0
+dataset:
+  n_samples: 1
+  seed: 0
+  splits: {train: 1.0}
+  out_dir: data/processed/psf_example_explicit
+  save_format: stack_npy
+  save_metadata: true
+  preview_count: 1
+  preview_path: docs/assets/psf_example_explicit.png

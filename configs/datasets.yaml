@@ -1,0 +1,42 @@
+# Datasets registered in the harness knowledge graph.
+#
+# `python scripts/harness.py dataset sync` reads this file, inspects every
+# metadata table, composes a preview grid and mirrors the descriptor to
+# ClearML (offline session by default).
+datasets:
+  - name: image_corpus_256
+    kind: image_corpus
+    path: data/processed/image_corpus_256
+    metadata_table: index.parquet
+    preview: docs/assets/image_corpus_samples.png
+    description: >-
+      436 639 чистых 256×256 изображений (faces / text / natural / medical)
+      с индексом index.parquet: domain, source, source_id, split, text, tile.
+    source_url: null
+    license: composite (CelebA / IAM-line / DIV2K / medical); see data/raw/MANIFEST.json
+    tags: [clean, corpus, 256x256, faces, text, natural, medical]
+
+  - name: psf_micro_grid_10k
+    kind: psf_grid
+    path: data/processed/psf_micro_grid_10k
+    metadata_table: metadata.parquet
+    preview: docs/assets/psf_grid_10k_preview.png
+    description: >-
+      10 000 PSF 161×161, grid-дизайн: objective × aberration family ×
+      severity × depth bin × pinhole; метаданные и visuals/*.png.
+    source_url: null
+    license: generated in-project (see docs/01-datasets-and-psf-plan.md)
+    tags: [psf, microscopy, zernike, grid]
+
+  - name: minibench
+    kind: benchmark
+    path: data/processed/minibench
+    metadata_table: index.jsonl
+    preview: docs/assets/minibench_pilot.png
+    description: >-
+      Пилот мини-бенча: 30 чистых и 240 размытых изображений,
+      8 условий деградации (ideal, gauss, defocus, astigmatism, coma,
+      spherical, mixed DeAbe).
+    source_url: null
+    license: composite; see data/raw/MANIFEST.json
+    tags: [benchmark, pilot, degradation]

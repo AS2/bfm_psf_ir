@@ -1,0 +1,14 @@
+.depricated
+data/
+.venv
+.scratch
+.harness
+.harness_test
+__pycache__/
+*.pyc
+dist/
+.env
+**/*.pt
+**/*.png
+
+runs/
