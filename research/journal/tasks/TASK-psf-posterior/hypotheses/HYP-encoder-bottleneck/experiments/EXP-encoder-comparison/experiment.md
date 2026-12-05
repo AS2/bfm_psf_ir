@@ -1,6 +1,6 @@
 # EXP-encoder-comparison — сравнение энкодеров при одном протоколе
 
-**Гипотеза:** [HYP-encoder-bottleneck](../hypotheses/hyp-encoder-bottleneck.md)
+**Гипотеза:** [HYP-encoder-bottleneck](../../hypothesis.md)
 **Тип:** study
 **Статус:** выполнен (исторический; в rkit не зарегистрирован)
 **Дата:** 2026-12-05, ночь

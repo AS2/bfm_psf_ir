@@ -1,6 +1,6 @@
-# EXP-relative-pixel — relative-постановка на пикселях: v1 → v5b
+# EXP-relative-pixel — relative-постановка на пикселях: v1 → v4
 
-**Гипотеза:** [HYP-scene-nuisance](../hypotheses/hyp-scene-nuisance.md)
+**Гипотеза:** [HYP-scene-nuisance](../../hypothesis.md)
 **Тип:** study
 **Статус:** выполнен (исторический; в rkit не зарегистрирован)
 **Дата:** 2026-12-04 — 2026-12-05, ночь
@@ -20,8 +20,9 @@ Siamese CNN на пикселях; target — PCA-128; общая сцена в 
 | v2 | 500/100/100 | 96×96 | relative-only, fine×3, hard pairs |
 | v3 | 500/100/100 | 96×96 | нормированный rel-loss, mix 50/50, anchor 0.01, fine 2.0, 50 эп. |
 | v4 | 500/100/100 | 128×128 | width 64 |
-| v5 | 1000/150/200 | 128×128 | — (OOM) |
-| v5b | 700/150/200 | 128×128 | width 64, 40 эп. |
+
+Масштабирование 500 → 700/1000 сцен вынесено в отдельный эксперимент
+[EXP-scaling-v5b](../../../HYP-data-scaling/experiments/EXP-scaling-v5b/experiment.md).
 
 Нормированный loss: `err / (||Δt||² + 1e-2)`; anchor 0.01 для gauge/retrieval.
 
@@ -58,7 +59,8 @@ Siamese CNN на пикселях; target — PCA-128; общая сцена в 
 
 ### v3 — стабилизированный loss
 
-best epoch 5, val_rel ≈ 0.95 (в v2 было ~535). 300 held-out сцен:
+best epoch 5, val_rel ≈ 0.95 (в v2 было ~535). Eval на 100 тестовых
+сценах (`n_test_scenes=100` в чекпоинте; в docs — пересчёт на 300):
 
 | PC | rel R² (random) | abs R² (random) |
 |---|---:|---:|
@@ -92,21 +94,8 @@ total rel −0.010; abs −0.035.
 
 ### v5 / v5b — data scaling
 
-v5 (1000 сцен) убит OOM (SIGKILL): loader держит `imgs` и копии пар.
-v5b (700 сцен), best epoch 6:
-
-| PC | rel R² random | abs R² random |
-|---|---:|---:|
-| PC0 | 0.858 | 0.729 |
-| PC1 | 0.899 | 0.877 |
-| PC2 | 0.908 | 0.861 |
-| PC3 | 0.536 | 0.515 |
-| PC4 | 0.581 | 0.575 |
-| PC5 | 0.455 | 0.411 |
-| PC6 | 0.397 | 0.401 |
-| PC7 | 0.366 | 0.301 |
-
-total rel −0.002; abs −0.031. Скачка нет (см. [HYP-data-scaling](../hypotheses/hyp-data-scaling.md)).
+Вынесено в [EXP-scaling-v5b](../../../HYP-data-scaling/experiments/EXP-scaling-v5b/experiment.md):
+700 сцен дают сопоставимый результат, 1000 — OOM. Скачка нет.
 
 ## Finding
 
@@ -115,7 +104,8 @@ Relative-постановка действительно вытаскивает 
 0.94 (matched-pair). Стабилизация потребовала нормированного loss, mix
 hard/easy и маленького absolute anchor; относительный-only режим без anchor
 нестабилен. PC3–PC7 частично извлекаются (0.4–0.6), дальние PC (8+) — нет;
-total R² остаётся отрицательным. Data scaling 500→700 не помогает.
+total R² остаётся отрицательным. Data scaling 500→700 не помогает
+(см. [EXP-scaling-v5b](../../../HYP-data-scaling/experiments/EXP-scaling-v5b/experiment.md)).
 OOM-уроки: 15 ГБ RAM, один тяжёлый процесс за раз, loader переписать на
 выдачу пар батчами.
 
@@ -124,7 +114,8 @@ OOM-уроки: 15 ГБ RAM, один тяжёлый процесс за раз,
 - `runs/relative_pixel_deabe/metrics.json` (v1),
   `runs/relative_pixel_v2/metrics.json`,
   `runs/relative_pixel_v3/metrics.json`,
-  `runs/relative_pixel_v4/metrics.json`,
-  `runs/relative_pixel_v5b/metrics.json`.
+  `runs/relative_pixel_v4/metrics.json`.
+- v5/v5b — см. `runs/relative_pixel_v5b/metrics.json` и
+  [EXP-scaling-v5b](../../../HYP-data-scaling/experiments/EXP-scaling-v5b/experiment.md).
 - `docs/psf-embedding-results.md` §9–12; `docs/psf-research-log.md` §E1–E4, E7.
 - Скрипт: `scripts/train_relative_pixel.py`.

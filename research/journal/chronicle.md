@@ -101,7 +101,7 @@ frequency BERT (переноса нет). PSF-only VAE остался незав
 Вывод: coarse scene-invariant PSF-признаки **извлекаемы**. Но PSF общие
 для train/val (утечка), target дискретный (identification, не непрерывная
 регрессия), нет калибровки/OOD — доказательством многообразия это не является.
-См. [EXP-clip-contrastive-k16](experiments/exp-clip-contrastive-k16.md).
+См. [EXP-clip-contrastive-k16](tasks/TASK-psf-posterior/hypotheses/HYP-absolute-identifiable/experiments/EXP-clip-contrastive-k16/experiment.md).
 
 ---
 
@@ -122,12 +122,12 @@ q(z | y, m) = N(mu(y,m), Sigma(y,m)),   z = E(h)
 интерполяция, OOD-rejection, калибровка, leakage) и acceptance criteria.
 Нормальность — рабочая гипотеза о модели ошибки, проверяется калибровкой.
 
-Задача: [TASK-psf-posterior](task-psf-posterior.md).
-Гипотезы: [HYP-absolute-identifiable](hypotheses/hyp-absolute-identifiable.md),
-[HYP-encoder-bottleneck](hypotheses/hyp-encoder-bottleneck.md),
-[HYP-scene-nuisance](hypotheses/hyp-scene-nuisance.md),
-[HYP-data-scaling](hypotheses/hyp-data-scaling.md),
-[HYP-calibration](hypotheses/hyp-calibration.md).
+Задача: [TASK-psf-posterior](tasks/TASK-psf-posterior/task.md).
+Гипотезы: [HYP-absolute-identifiable](tasks/TASK-psf-posterior/hypotheses/HYP-absolute-identifiable/hypothesis.md),
+[HYP-encoder-bottleneck](tasks/TASK-psf-posterior/hypotheses/HYP-encoder-bottleneck/hypothesis.md),
+[HYP-scene-nuisance](tasks/TASK-psf-posterior/hypotheses/HYP-scene-nuisance/hypothesis.md),
+[HYP-data-scaling](tasks/TASK-psf-posterior/hypotheses/HYP-data-scaling/hypothesis.md),
+[HYP-calibration](tasks/TASK-psf-posterior/hypotheses/HYP-calibration/hypothesis.md).
 
 ---
 
@@ -151,21 +151,21 @@ q(z | y, m) = N(mu(y,m), Sigma(y,m)),   z = E(h)
 Per-PC: PC0/PC3 предсказываются (Ridge R² 0.862/0.640), PC1/PC2/PC4 —
 ≤0. Ridge на тех же признаках даёт тот же паттерн → это **информационный
 предел**, а не ёмкость модели. 16-d target тоже отрицательный (−0.062).
-См. [EXP-continuous-pca128](experiments/exp-continuous-pca128.md).
+См. [EXP-continuous-pca128](tasks/TASK-psf-posterior/hypotheses/HYP-absolute-identifiable/experiments/EXP-continuous-pca128/experiment.md).
 
 ### 5.2. Смена энкодера → отрицательный
 
 `EXP-encoder-comparison`: DINO ViT-S/14, custom low-level CNN, spectral CNN,
 hybrid pixel+spectral. Все дают fine PC ≤0 (лучший — 0.04 у hybrid);
 spectral/hybrid улучшают NLL/калибровку, но не тонкую форму.
-См. [EXP-encoder-comparison](experiments/exp-encoder-comparison.md).
+См. [EXP-encoder-comparison](tasks/TASK-psf-posterior/hypotheses/HYP-encoder-bottleneck/experiments/EXP-encoder-comparison/experiment.md).
 
 ### 5.3. Relative с CLIP → отрицательный
 
 `EXP-relative-clip`: 12k пар, shared MLP, NLL + MSE на разнице. rel R²
 −0.028, PC0 0.600, PC1 −0.052, top-1 0.003. Вывод: CLIP выбрасывает
 тонкую информацию; нужен low-level вход.
-См. [EXP-relative-clip](experiments/exp-relative-clip.md).
+См. [EXP-relative-clip](tasks/TASK-psf-posterior/hypotheses/HYP-scene-nuisance/experiments/EXP-relative-clip/experiment.md).
 
 ### 5.4. Relative на пикселях → положительный, с оговорками
 
@@ -179,17 +179,18 @@ spectral/hybrid улучшают NLL/калибровку, но не тонку�
   стабильно; rel PC1 0.867, PC2 0.876, total −0.0008.
 - v4 (128×128, width 64): rel PC1 0.880, PC2 0.910, PC3–PC7 0.39–0.64,
   total −0.010 — текущий лучший.
-- v5 (1000 сцен) — OOM/SIGKILL; v5b (700 сцен) — сопоставимо с v4,
-  скачка нет.
+- v5/v5b (1000/700 сцен): вынесены в
+  [EXP-scaling-v5b](tasks/TASK-psf-posterior/hypotheses/HYP-data-scaling/experiments/EXP-scaling-v5b/experiment.md)
+  — 1000 сцен OOM, 700 сопоставимы с v4, скачка нет.
 
-См. [EXP-relative-pixel](experiments/exp-relative-pixel.md).
+См. [EXP-relative-pixel](tasks/TASK-psf-posterior/hypotheses/HYP-scene-nuisance/experiments/EXP-relative-pixel/experiment.md).
 
 ### 5.5. Matched-pair контроль → подтверждает тонкий сигнал
 
 `EXP-matched-pair`: 300 пар с одинаковыми objective/z/pinhole/PC0/PC3,
 максимально разной тонкой частью. Для v4: rel PC1 0.944, PC2 0.943,
 PC4 0.587, PC5 0.606. Тонкий сигнал **не объясняется coarse-конфаундингом**.
-См. [EXP-matched-pair](experiments/exp-matched-pair.md).
+См. [EXP-matched-pair](tasks/TASK-psf-posterior/hypotheses/HYP-scene-nuisance/experiments/EXP-matched-pair/experiment.md).
 
 ### 5.6. Fisher/идентифицируемость → объясняет предел
 
@@ -201,12 +202,13 @@ PCA-128, Fisher в code- и image-пространстве:
 - чувствительность есть у всех мод 3..14, максимум у 7/8 (coma).
 
 Вывод: в image-space ~3 эффективные комбинации; relative/shared scene
-повышает effective SNR. См. [EXP-fisher-identifiability](experiments/exp-fisher-identifiability.md)
+повышает effective SNR. См. [EXP-fisher-identifiability](tasks/TASK-psf-posterior/hypotheses/HYP-absolute-identifiable/experiments/EXP-fisher-identifiability/experiment.md)
 и [FACT-fisher-rank](facts/fact-fisher-rank.md).
 
 ### 5.7. Data scaling → отрицательный
 
-`EXP-relative-pixel` (v5/v5b): 500→700 сцен не даёт качественного скачка;
+[EXP-scaling-v5b](tasks/TASK-psf-posterior/hypotheses/HYP-data-scaling/experiments/EXP-scaling-v5b/experiment.md):
+500→700 сцен не даёт качественного скачка;
 1000 сцен не влезают в 15 ГБ RAM (`train_relative_pixel.py` держит `imgs`
 и копии пар). Урок: один тяжёлый процесс за раз, loader переписать на
 выдачу пар батчами.
@@ -214,10 +216,11 @@ PCA-128, Fisher в code- и image-пространстве:
 ### 5.8. Калибровка → неубедительно
 
 `EXP-calibration`: diagonal Gaussian `var_diff = exp(lv1)+exp(lv2)`:
-joint coverage 0.674, NLL 0.806; per-PC первых 8 — 0.88–0.92. Post-hoc
+joint coverage 0.674, NLL 0.806; per-PC первых 8 после per-PC scaling —
+0.875–0.916. Post-hoc
 per-PC scaling: marginal первые 8 ≈0.9, joint 0.6225. Full/low-rank
 ковариация на 800 val: coverage 0.114/0.171, NLL 426.8 — оценка неустойчива.
-См. [EXP-calibration](experiments/exp-calibration.md).
+См. [EXP-calibration](tasks/TASK-psf-posterior/hypotheses/HYP-calibration/experiments/EXP-calibration/experiment.md).
 
 ---
 
@@ -305,5 +308,9 @@ finding (что узнали, включая отрицательное)
   документов, а не по журналу запусков.
 - `docs/` и `metrics.json` местами расходятся в третьем знаке (пересчёт
   после смены версии скрипта); приоритет — `metrics.json`.
+- **Размер eval-набора:** в docs указано 300 тестовых сцен, в чекпоинтах
+  v3/v4 `n_test_scenes=100`, v5b — 200. Числа в журнале — для сохранённых
+  `metrics.json`; docs-числа — для 300-сценового пересчёта, артефакт которого
+  не сохранён (различия на PC1–PC5 ≤0.01, на PC6 — до 0.06).
 - Восстановление сделано по артефактам, а не по переписке чата; если в чате
   были решения, не оставившие следа в файлах, они здесь отсутствуют.

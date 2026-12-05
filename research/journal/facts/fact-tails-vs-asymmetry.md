@@ -51,5 +51,5 @@ p90 0.354, p99 0.481; top 10% самых необычных PSF дают 40.9% �
 
 - [FACT-image-psf-information-gap](fact-image-psf-information-gap.md) —
   редкость усиливает коллапс к среднему.
-- [TASK-psf-posterior](../task-psf-posterior.md) — требование
+- [TASK-psf-posterior](../tasks/TASK-psf-posterior/task.md) — требование
   стратифицированной оценки редких случаев, а не глобального MSE.

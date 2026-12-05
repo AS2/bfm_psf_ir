@@ -54,9 +54,9 @@ image-ветку — ровно это видно в VAE (KL-collapse).
 
 ## Где использовался
 
-- [HYP-absolute-identifiable](../hypotheses/hyp-absolute-identifiable.md) —
+- [HYP-absolute-identifiable](../tasks/TASK-psf-posterior/hypotheses/HYP-absolute-identifiable/hypothesis.md) —
   предпосылка, что абсолютная регрессия обречена на коллапс.
-- [HYP-scene-nuisance](../hypotheses/hyp-scene-nuisance.md) — почему
+- [HYP-scene-nuisance](../tasks/TASK-psf-posterior/hypotheses/HYP-scene-nuisance/hypothesis.md) — почему
   relative-постановка должна помочь.
-- [EXP-continuous-pca128](../experiments/exp-continuous-pca128.md) —
+- [EXP-continuous-pca128](../tasks/TASK-psf-posterior/hypotheses/HYP-absolute-identifiable/experiments/EXP-continuous-pca128/experiment.md) —
   объяснение отрицательного результата.

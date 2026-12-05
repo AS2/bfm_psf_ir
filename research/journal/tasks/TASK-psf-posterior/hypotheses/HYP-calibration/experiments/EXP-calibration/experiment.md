@@ -1,6 +1,6 @@
 # EXP-calibration — калибровка posterior: diagonal vs post-hoc vs full covariance
 
-**Гипотеза:** [HYP-calibration](../hypotheses/hyp-calibration.md)
+**Гипотеза:** [HYP-calibration](../../hypothesis.md)
 **Тип:** study
 **Статус:** выполнен (исторический; в rkit не зарегистрирован)
 **Дата:** 2026-12-05, ночь
@@ -14,7 +14,8 @@
 ## Установка
 
 - Модель v3 (relative, diagonal Gaussian): `var_diff = exp(lv1) + exp(lv2)`.
-- Оценка на 300 тестовых сценах: coverage@90%, NLL.
+- Оценка на тестовых сценах v3 (`n_test_scenes=100` в чекпоинте;
+  в docs указано 300): coverage@90%, NLL.
 - Post-hoc per-PC temperature scaling на val.
 - Полная ковариация (shrinkage 0.1) и low-rank 16 + diagonal на 800 val-парах.
 
@@ -28,8 +29,8 @@
 | low-rank 16 + diagonal | 0.171 | — |
 | constant-variance baseline | 0.606 | — |
 
-Per-PC coverage@90% первых 8 — 0.88–0.92 (модель); после post-hoc scaling
-маргинальные остаются ≈0.9, но joint падает до 0.6225.
+Per-PC coverage@90% первых 8 после post-hoc scaling — 0.875–0.916
+(`calibration_posthoc.json`); в docs для модели указан диапазон 0.88–1.00.
 
 ## Finding
 

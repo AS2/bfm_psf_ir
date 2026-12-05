@@ -1,6 +1,6 @@
 # EXP-fisher-identifiability — Fisher-анализ: сколько информации о PSF в картинке
 
-**Гипотеза:** [HYP-absolute-identifiable](../hypotheses/hyp-absolute-identifiable.md)
+**Гипотеза:** [HYP-absolute-identifiable](../../hypothesis.md)
 **Тип:** probe (диагностика)
 **Статус:** выполнен (исторический; в rkit не зарегистрирован)
 **Дата:** 2026-12-05, ночь

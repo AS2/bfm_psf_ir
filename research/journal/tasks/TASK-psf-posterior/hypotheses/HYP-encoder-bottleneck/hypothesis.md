@@ -1,6 +1,6 @@
 # HYP-encoder-bottleneck — узкое место в энкодере: low-level/spectral вход вытащит тонкую PSF
 
-**Задача:** [TASK-psf-posterior](../task-psf-posterior.md)
+**Задача:** [TASK-psf-posterior](../../task.md)
 **Статус:** refuted (опровергнута)
 **Дата:** 2026-12-04
 
@@ -18,9 +18,9 @@ CLIP обучен быть blur-robust и выбрасывает low-level ин�
 
 ## Предпосылки
 
-- [EXP-continuous-pca128](../experiments/exp-continuous-pca128.md): CLIP+meta
+- [EXP-continuous-pca128](../HYP-absolute-identifiable/experiments/EXP-continuous-pca128/experiment.md): CLIP+meta
   даёт PC0 0.862/PC3 0.640, тонкие ≤0.
-- [FACT-image-psf-information-gap](../facts/fact-image-psf-information-gap.md):
+- [FACT-image-psf-information-gap](../../../../facts/fact-image-psf-information-gap.md):
   CLIP(blurred) R²=0.187 против 0.019 у ручных признаков — энкодер важен.
 
 ## Ожидаемый эффект
@@ -35,7 +35,7 @@ PC0/PC3. Если все ≤0 — предел информационный, а 
 
 ## Эксперименты
 
-- [EXP-encoder-comparison](../experiments/exp-encoder-comparison.md)
+- [EXP-encoder-comparison](experiments/EXP-encoder-comparison/experiment.md)
 
 ## Вердикт: опровергнута
 
@@ -55,5 +55,5 @@ PC0/PC3. Если все ≤0 — предел информационный, а 
 
 - Признать предел одной картинки и перейти к relative/multi-image.
 - Low-level вход всё равно нужен: на CLIP relative не работает
-  ([EXP-relative-clip](../experiments/exp-relative-clip.md)), на пикселях —
-  работает ([EXP-relative-pixel](../experiments/exp-relative-pixel.md)).
+  ([EXP-relative-clip](../HYP-scene-nuisance/experiments/EXP-relative-clip/experiment.md)), на пикселях —
+  работает ([EXP-relative-pixel](../HYP-scene-nuisance/experiments/EXP-relative-pixel/experiment.md)).

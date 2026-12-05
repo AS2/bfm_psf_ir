@@ -44,8 +44,8 @@ Per-PC sensitivity (code, top-16): PC1/PC2 высокие (3.44/4.04), PC5 ни�
 
 ## Где использовался
 
-- [HYP-absolute-identifiable](../hypotheses/hyp-absolute-identifiable.md) —
+- [HYP-absolute-identifiable](../tasks/TASK-psf-posterior/hypotheses/HYP-absolute-identifiable/hypothesis.md) —
   объяснение, почему absolute-модель упирается в предел.
-- [HYP-scene-nuisance](../hypotheses/hyp-scene-nuisance.md) — relative
+- [HYP-scene-nuisance](../tasks/TASK-psf-posterior/hypotheses/HYP-scene-nuisance/hypothesis.md) — relative
   повышает effective SNR, но не меняет Fisher-геометрию.
-- [EXP-fisher-identifiability](../experiments/exp-fisher-identifiability.md).
+- [EXP-fisher-identifiability](../tasks/TASK-psf-posterior/hypotheses/HYP-absolute-identifiable/experiments/EXP-fisher-identifiability/experiment.md).

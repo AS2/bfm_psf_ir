@@ -1,6 +1,6 @@
 # HYP-calibration — диагональная per-PC калибровка достаточна для posterior
 
-**Задача:** [TASK-psf-posterior](../task-psf-posterior.md)
+**Задача:** [TASK-psf-posterior](../../task.md)
 **Статус:** inconclusive (неубедительно)
 **Дата:** 2026-12-05
 
@@ -13,7 +13,7 @@
 
 ## Предпосылки
 
-- [HYP-scene-nuisance](hyp-scene-nuisance.md): per-PC R² тонких компонент
+- [HYP-scene-nuisance](../HYP-scene-nuisance/hypothesis.md): per-PC R² тонких компонент
   различается на порядок — дисперсия тоже должна быть per-PC.
 - Протокол (§3, §5) требует coverage@90%, NLL и sharpness.
 
@@ -25,13 +25,13 @@
 
 ## Как проверяли
 
-v3, diagonal Gaussian: `var_diff = exp(lv1) + exp(lv2)` на 300 тестовых
-сценах; coverage/NLL. Post-hoc per-PC temperature на val. Попытка полной
+v3, diagonal Gaussian: `var_diff = exp(lv1) + exp(lv2)` на тестовых сценах
+v3 (`n_test_scenes=100` в чекпоинте; в docs указано 300); coverage/NLL. Post-hoc per-PC temperature на val. Попытка полной
 и low-rank ковариации на 800 val-парах (shrinkage 0.1, low-rank 16).
 
 ## Эксперименты
 
-- [EXP-calibration](../experiments/exp-calibration.md)
+- [EXP-calibration](experiments/EXP-calibration/experiment.md)
 
 ## Вердикт: неубедительно
 
@@ -43,7 +43,8 @@ v3, diagonal Gaussian: `var_diff = exp(lv1) + exp(lv2)` на 300 тестовы�
 | low-rank 16 + diagonal | 0.171 | — |
 | constant-variance baseline | 0.606 | — |
 
-Per-PC coverage@90% первых 8 — 0.88–0.92 (маргинально адекватно), но joint
+Per-PC coverage@90% первых 8 после per-PC scaling — 0.875–0.916
+(`calibration_posthoc.json`; в docs для модели указано 0.88–1.00), но joint
 128-d — 0.674; post-hoc per-PC scaling улучшает маргинальные, но ухудшает
 joint (0.6225). Полная ковариация на 800 val неустойчива.
 

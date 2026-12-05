@@ -1,6 +1,6 @@
 # HYP-data-scaling — больше сцен (500→700/1000) даёт скачок в тонких PC
 
-**Задача:** [TASK-psf-posterior](../task-psf-posterior.md)
+**Задача:** [TASK-psf-posterior](../../task.md)
 **Статус:** refuted (опровергнута)
 **Дата:** 2026-12-04
 
@@ -13,7 +13,7 @@
 ## Предпосылки
 
 - v4 обучен на 500 сценах × 8/16 пар.
-- [FACT-nuisance-dominance](../facts/fact-nuisance-dominance.md): основной
+- [FACT-nuisance-dominance](../../../../facts/fact-nuisance-dominance.md): основной
   вклад в ошибку даёт nuisance, но он сокращается relative-постановкой —
   значит, остаток может упираться в объём пар.
 
@@ -25,11 +25,12 @@ PC3–PC5 без деградации PC1/PC2.
 ## Как проверяли
 
 v5: 1000 сцен, 128×128, width 64. v5b: 700 сцен (после OOM), те же
-eval-сцены (300 held-out), random/hard-пары.
+eval-сцены (`n_test_scenes=200` в чекпоинте; в docs — 300), random/hard-пары.
 
 ## Эксперименты
 
-- [EXP-relative-pixel](../experiments/exp-relative-pixel.md) (§v5, §v5b)
+- [EXP-scaling-v5b](experiments/EXP-scaling-v5b/experiment.md) — выделен из
+  серии relative-pixel: 500 → 700/1000 сцен.
 
 ## Вердикт: опровергнута
 

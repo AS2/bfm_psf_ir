@@ -49,5 +49,5 @@ PY
 
 - [FACT-nuisance-dominance](fact-nuisance-dominance.md) — разложение дисперсии.
 - [FACT-tails-vs-asymmetry](fact-tails-vs-asymmetry.md) — популяции хвостов.
-- [HYP-absolute-identifiable](../hypotheses/hyp-absolute-identifiable.md) —
+- [HYP-absolute-identifiable](../tasks/TASK-psf-posterior/hypotheses/HYP-absolute-identifiable/hypothesis.md) —
   почему metadata даёт короткий путь.

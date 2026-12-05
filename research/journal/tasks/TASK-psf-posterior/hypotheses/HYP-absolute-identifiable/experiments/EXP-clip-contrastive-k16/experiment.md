@@ -1,6 +1,6 @@
 # EXP-clip-contrastive-k16 — CLIP + contrastive head: identification baseline
 
-**Гипотеза:** [HYP-absolute-identifiable](../hypotheses/hyp-absolute-identifiable.md)
+**Гипотеза:** [HYP-absolute-identifiable](../../hypothesis.md)
 **Тип:** sanity (identification, не continuous)
 **Статус:** выполнен (исторический; в rkit не зарегистрирован)
 **Дата:** 2026-12-04, ~22:19

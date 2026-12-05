@@ -1,24 +1,61 @@
 # Журнал: PSF posterior — реконструкция цикла
 
 Черновик исследовательского журнала по задаче
-[posterior q(h | m, y)](task-psf-posterior.md), восстановленный по
+[posterior q(h | m, y)](tasks/TASK-psf-posterior/task.md), восстановленный по
 артефактам работы 2026-12-03 — 2026-12-05.
 
-Это **md-файлы, не зарегистрированные в rkit**: узлов `research/tasks/…`
-и `runs.jsonl` пока нет, числа взяты из `runs/*/metrics.json` и `docs/`.
-Регистрация в rkit — следующий шаг (см. «Что дальше»).
+Это **md-реконструкция в иерархии** `task → hypothesis → experiment`:
+у каждой задачи — свои гипотезы, у каждой гипотезы — свои эксперименты,
+у каждого эксперимента — отчёт `experiment.md` и каталог `runs/` для логов
+прогонов. В rkit пока не зарегистрировано (`runs.jsonl` нет), числа взяты
+из `runs/*/metrics.json` и `docs/`.
+
+## Структура
+
+```text
+research/journal/
+├── README.md
+├── VALIDATION.md            # сверка чисел с артефактами
+├── chronicle.md             # хронология цикла
+├── facts/                   # сквозные наблюдения (вход для гипотез)
+└── tasks/
+    └── TASK-psf-posterior/
+        ├── task.md
+        └── hypotheses/
+            ├── HYP-absolute-identifiable/
+            │   ├── hypothesis.md
+            │   └── experiments/
+            │       ├── EXP-clip-contrastive-k16/
+            │       │   ├── experiment.md     # отчёт по эксперименту
+            │       │   └── runs/             # логи прогонов (пока пусто)
+            │       ├── EXP-continuous-pca128/
+            │       └── EXP-fisher-identifiability/
+            ├── HYP-encoder-bottleneck/
+            │   └── experiments/EXP-encoder-comparison/
+            ├── HYP-scene-nuisance/
+            │   └── experiments/
+            │       ├── EXP-relative-clip/
+            │       ├── EXP-relative-pixel/
+            │       └── EXP-matched-pair/
+            ├── HYP-data-scaling/
+            │   └── experiments/EXP-scaling-v5b/
+            └── HYP-calibration/
+                └── experiments/EXP-calibration/
+```
+
+Факты вынесены на уровень журнала намеренно: они сквозные и могут
+использоваться несколькими задачами.
 
 ## Как читать
 
 1. [chronicle.md](chronicle.md) — хронология: что делали, в каком порядке,
    какие выводы и уроки. Начинать здесь.
-2. [task-psf-posterior.md](task-psf-posterior.md) — формализация задачи,
+2. [task.md](tasks/TASK-psf-posterior/task.md) — формализация задачи,
    метрики, границы.
-3. `facts/` — наблюдения о PSF-датасете и идентифицируемости (что известно
-   до гипотез).
-4. `hypotheses/` — гипотезы с критериями и вердиктами.
-5. `experiments/` — по одному эксперименту на файл: установка, числа,
-   finding, провенанс.
+3. Гипотезы задачи — в `tasks/TASK-psf-posterior/hypotheses/`; у каждой
+   свой вердикт и ссылки на её эксперименты.
+4. Эксперименты — в `hypotheses/<HYP>/experiments/<EXP>/`; `experiment.md` —
+   отчёт (установка, числа, finding, провенанс), `runs/` — место для логов.
 
 ## Факты (наблюдения)
 
@@ -35,35 +72,44 @@
 
 | id | статус | суть |
 |---|---|---|
-| [HYP-absolute-identifiable](hypotheses/hyp-absolute-identifiable.md) | refuted | абсолютный код тонкой PSF из одной картинки не извлекается |
-| [HYP-encoder-bottleneck](hypotheses/hyp-encoder-bottleneck.md) | refuted | смена энкодера (DINO/CNN/spectral/hybrid) не помогает |
-| [HYP-scene-nuisance](hypotheses/hyp-scene-nuisance.md) | supported | relative-постановка вытаскивает PC1/PC2 (0.88–0.94) |
-| [HYP-data-scaling](hypotheses/hyp-data-scaling.md) | refuted | 500→700 сцен не даёт скачка; 1000 — OOM |
-| [HYP-calibration](hypotheses/hyp-calibration.md) | inconclusive | диагональ адекватна per-PC, но не joint |
+| [HYP-absolute-identifiable](tasks/TASK-psf-posterior/hypotheses/HYP-absolute-identifiable/hypothesis.md) | refuted | абсолютный код тонкой PSF из одной картинки не извлекается |
+| [HYP-encoder-bottleneck](tasks/TASK-psf-posterior/hypotheses/HYP-encoder-bottleneck/hypothesis.md) | refuted | смена энкодера (DINO/CNN/spectral/hybrid) не помогает |
+| [HYP-scene-nuisance](tasks/TASK-psf-posterior/hypotheses/HYP-scene-nuisance/hypothesis.md) | supported | relative-постановка вытаскивает PC1/PC2 (0.88–0.94) |
+| [HYP-data-scaling](tasks/TASK-psf-posterior/hypotheses/HYP-data-scaling/hypothesis.md) | refuted | 500→700 сцен не даёт скачка; 1000 — OOM |
+| [HYP-calibration](tasks/TASK-psf-posterior/hypotheses/HYP-calibration/hypothesis.md) | inconclusive | диагональ адекватна per-PC, но не joint |
 
 ## Эксперименты
 
 | id | гипотеза | тип | итог |
 |---|---|---|---|
-| [EXP-clip-contrastive-k16](experiments/exp-clip-contrastive-k16.md) | absolute | sanity | top-1 0.525 — coarse PSF извлекаем |
-| [EXP-continuous-pca128](experiments/exp-continuous-pca128.md) | absolute | study | R² −0.039; тонкие PC ≤0 |
-| [EXP-encoder-comparison](experiments/exp-encoder-comparison.md) | encoder | study | все энкодеры: тонкие PC ≤0 |
-| [EXP-relative-clip](experiments/exp-relative-clip.md) | scene | probe | CLIP relative не работает (PC1 −0.05) |
-| [EXP-relative-pixel](experiments/exp-relative-pixel.md) | scene | study | v4: PC1 0.88, PC2 0.91 |
-| [EXP-matched-pair](experiments/exp-matched-pair.md) | scene | probe | matched: PC1/PC2 0.94 |
-| [EXP-fisher-identifiability](experiments/exp-fisher-identifiability.md) | absolute | probe | image rank 2.93, cond 2413 |
-| [EXP-calibration](experiments/exp-calibration.md) | calibration | study | joint coverage 0.674 |
+| [EXP-clip-contrastive-k16](tasks/TASK-psf-posterior/hypotheses/HYP-absolute-identifiable/experiments/EXP-clip-contrastive-k16/experiment.md) | absolute | sanity | top-1 0.525 — coarse PSF извлекаем |
+| [EXP-continuous-pca128](tasks/TASK-psf-posterior/hypotheses/HYP-absolute-identifiable/experiments/EXP-continuous-pca128/experiment.md) | absolute | study | R² −0.039; тонкие PC ≤0 |
+| [EXP-encoder-comparison](tasks/TASK-psf-posterior/hypotheses/HYP-encoder-bottleneck/experiments/EXP-encoder-comparison/experiment.md) | encoder | study | все энкодеры: тонкие PC ≤0 |
+| [EXP-relative-clip](tasks/TASK-psf-posterior/hypotheses/HYP-scene-nuisance/experiments/EXP-relative-clip/experiment.md) | scene | probe | CLIP relative не работает (PC1 −0.05) |
+| [EXP-relative-pixel](tasks/TASK-psf-posterior/hypotheses/HYP-scene-nuisance/experiments/EXP-relative-pixel/experiment.md) | scene | study | v4: PC1 0.88, PC2 0.91 |
+| [EXP-scaling-v5b](tasks/TASK-psf-posterior/hypotheses/HYP-data-scaling/experiments/EXP-scaling-v5b/experiment.md) | data scaling | study | 500→700 без скачка; 1000 — OOM |
+| [EXP-matched-pair](tasks/TASK-psf-posterior/hypotheses/HYP-scene-nuisance/experiments/EXP-matched-pair/experiment.md) | scene | probe | matched: PC1/PC2 0.94 |
+| [EXP-fisher-identifiability](tasks/TASK-psf-posterior/hypotheses/HYP-absolute-identifiable/experiments/EXP-fisher-identifiability/experiment.md) | absolute | probe | image rank 2.93, cond 2413 |
+| [EXP-calibration](tasks/TASK-psf-posterior/hypotheses/HYP-calibration/experiments/EXP-calibration/experiment.md) | calibration | study | joint coverage 0.674 |
 
 ## Провенанс чисел
 
 - Приоритет: `runs/<dir>/metrics.json`.
 - Сводные `docs/psf-*.md` местами расходятся в третьем знаке (пересчёт
   после смены версии скрипта); в журнале — значения из `metrics.json`.
+- Ещё одна причина расхождений: размер eval-набора. В docs — 300 тестовых
+  сцен, в чекпоинтах v3/v4 — 100, v5b — 200; 300-сценовый пересчёт не сохранён.
+  Подробный разбор — [VALIDATION.md](VALIDATION.md).
 - Исторические прогоны **не** проходили через `rkit run`; `runs.jsonl`
   отсутствует. Поэтому эксперименты помечены «выполнен (исторический)».
 
 ## Что дальше
 
+- **Иерархия vs rkit.** Сейчас rkit 0.1.0 кладёт гипотезы в
+  `research/hypotheses/<HYP>/…`, а не внутрь задачи. Чтобы rkit вёл
+  `tasks/<TASK>/hypotheses/<HYP>/experiments/<EXP>/`, нужно менять пути в
+  `src/rkit/nodes.py` (репозиторий `clearml_ops_kit`) — отдельное решение,
+  скиллы и шаблоны узлов этого не задают.
 - Решить, как регистрировать исторические эксперименты в rkit (как
   `FACT`/заметки, а не как run-записи, либо перезапустить ключевые через
   `rkit run`).

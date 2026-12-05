@@ -47,7 +47,7 @@ Spearman 0.944 по расстояниям, но Jaccard множеств 64 э�
 
 ## Где использовался
 
-- [HYP-scene-nuisance](../hypotheses/hyp-scene-nuisance.md) — обоснование
+- [HYP-scene-nuisance](../tasks/TASK-psf-posterior/hypotheses/HYP-scene-nuisance/hypothesis.md) — обоснование
   relative-постановки (метрика на откликах, а не на пикселях PSF).
-- [EXP-relative-pixel](../experiments/exp-relative-pixel.md) — выбор target
+- [EXP-relative-pixel](../tasks/TASK-psf-posterior/hypotheses/HYP-scene-nuisance/experiments/EXP-relative-pixel/experiment.md) — выбор target
   и способ сравнения PSF.

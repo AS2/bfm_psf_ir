@@ -1,6 +1,6 @@
 # EXP-matched-pair — контроль: тонкий сигнал не объясняется coarse-параметрами
 
-**Гипотеза:** [HYP-scene-nuisance](../hypotheses/hyp-scene-nuisance.md)
+**Гипотеза:** [HYP-scene-nuisance](../../hypothesis.md)
 **Тип:** probe (контроль)
 **Статус:** выполнен (исторический; в rkit не зарегистрирован)
 **Дата:** 2026-12-05, ночь

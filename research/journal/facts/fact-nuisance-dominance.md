@@ -63,7 +63,7 @@ AMI сообществ с режимом 0.376, с семейством 0.199, �
 
 ## Где использовался
 
-- [HYP-scene-nuisance](../hypotheses/hyp-scene-nuisance.md) — nuisance как
+- [HYP-scene-nuisance](../tasks/TASK-psf-posterior/hypotheses/HYP-scene-nuisance/hypothesis.md) — nuisance как
   главный источник ошибки; необходимость стратификации/relative.
-- [TASK-psf-posterior](../task-psf-posterior.md) — требование стратифицированной
+- [TASK-psf-posterior](../tasks/TASK-psf-posterior/task.md) — требование стратифицированной
   оценки (objective × z-bin × mode), а не глобального MSE.

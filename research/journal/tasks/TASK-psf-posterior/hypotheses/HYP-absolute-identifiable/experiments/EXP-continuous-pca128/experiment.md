@@ -1,6 +1,6 @@
 # EXP-continuous-pca128 — непрерывный posterior по PCA-128: абсолютный прогон
 
-**Гипотеза:** [HYP-absolute-identifiable](../hypotheses/hyp-absolute-identifiable.md)
+**Гипотеза:** [HYP-absolute-identifiable](../../hypothesis.md)
 **Тип:** study
 **Статус:** выполнен (исторический; в rkit не зарегистрирован)
 **Дата:** 2026-12-04 — 2026-12-05, ночь

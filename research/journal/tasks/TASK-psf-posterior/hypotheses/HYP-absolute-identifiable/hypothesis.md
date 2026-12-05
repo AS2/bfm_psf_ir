@@ -1,6 +1,6 @@
 # HYP-absolute-identifiable — абсолютный код PSF извлекается из одной размытой картинки
 
-**Задача:** [TASK-psf-posterior](../task-psf-posterior.md)
+**Задача:** [TASK-psf-posterior](../../task.md)
 **Статус:** refuted (опровергнута)
 **Дата:** 2026-12-04
 
@@ -14,13 +14,13 @@ PCA-128 центрированных PSF; оценивать не только t
 
 ## Предпосылки
 
-- [FACT-psf-dataset-grid](../facts/fact-psf-dataset-grid.md): 80% PSF имеют
+- [FACT-psf-dataset-grid](../../../../facts/fact-psf-dataset-grid.md): 80% PSF имеют
   `z>0`, аберрации мягкие — глобальный MSE определяется дефокусом/масштабом.
-- [FACT-image-psf-information-gap](../facts/fact-image-psf-information-gap.md):
+- [FACT-image-psf-information-gap](../../../../facts/fact-image-psf-information-gap.md):
   при неизвестной сцене линейный readout по картинке объясняет 2% дисперсии,
   metadata — 54%.
 - 16-way CLIP baseline: coarse scene-invariant признаки извлекаемы
-  ([EXP-clip-contrastive-k16](../experiments/exp-clip-contrastive-k16.md)).
+  ([EXP-clip-contrastive-k16](experiments/EXP-clip-contrastive-k16/experiment.md)).
 
 ## Ожидаемый эффект
 
@@ -39,8 +39,8 @@ PCA-128 центрированных PSF; оценивать не только t
 
 ## Эксперименты
 
-- [EXP-continuous-pca128](../experiments/exp-continuous-pca128.md) — основной, отрицательный.
-- [EXP-fisher-identifiability](../experiments/exp-fisher-identifiability.md) — диагностика предела.
+- [EXP-continuous-pca128](experiments/EXP-continuous-pca128/experiment.md) — основной, отрицательный.
+- [EXP-fisher-identifiability](experiments/EXP-fisher-identifiability/experiment.md) — диагностика предела.
 
 ## Вердикт: опровергнута
 
@@ -59,7 +59,7 @@ total R² — неправильная метрика (её перевешива
 
 ## Что дальше
 
-- Перейти к relative-постановке ([HYP-scene-nuisance](hyp-scene-nuisance.md)).
+- Перейти к relative-постановке ([HYP-scene-nuisance](../HYP-scene-nuisance/hypothesis.md)).
 - Для неидентифицируемых компонент выдавать широкую калиброванную `Sigma`,
-  а не точку ([HYP-calibration](hyp-calibration.md)).
+  а не точку ([HYP-calibration](../HYP-calibration/hypothesis.md)).
 - Проверить multi-image/phase diversity — там сцена перестаёт быть nuisance.

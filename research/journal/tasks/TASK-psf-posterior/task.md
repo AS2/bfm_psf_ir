@@ -45,6 +45,10 @@ p(x | y, m) = ∫ p(x | y, h) q(h | y, m) dh,
 | leakage | расстояние test PSF до ближайшей train | — | нет near-duplicates |
 
 Пороги — из acceptance criteria `docs/psf-embedding-protocol.md` §5.
+Оговорка: per-PC-пороги (≥0.5 для PC1/PC2; >0 для большинства) — **целевые**,
+выведены из результатов relative-серии, а не из протокола. В исторических
+прогонах eval шёл на 100 (v3/v4) и 200 (v5b) тестовых сценах, в docs —
+пересчёт на 300 (см. `VALIDATION.md`).
 Требование «total R² > 0» сознательно **не** используется: total перевешивают
 дальние PC, которые могут быть принципиально широкими.
 
@@ -75,20 +79,20 @@ p(x | y, m) = ∫ p(x | y, h) q(h | y, m) dh,
 
 | гипотеза | статус | ссылка |
 |---|---|---|
-| Абсолютный код PSF извлекается из одной картинки | опровергнута | [HYP-absolute-identifiable](hypotheses/hyp-absolute-identifiable.md) |
-| Проблема в энкодере | опровергнута | [HYP-encoder-bottleneck](hypotheses/hyp-encoder-bottleneck.md) |
-| Scene nuisance — главное препятствие, relative вытаскивает тонкое | подтверждена | [HYP-scene-nuisance](hypotheses/hyp-scene-nuisance.md) |
-| Больше сцен даёт скачок | опровергнута | [HYP-data-scaling](hypotheses/hyp-data-scaling.md) |
-| Диагональная per-PC калибровка достаточна | неубедительно | [HYP-calibration](hypotheses/hyp-calibration.md) |
+| Абсолютный код PSF извлекается из одной картинки | опровергнута | [HYP-absolute-identifiable](hypotheses/HYP-absolute-identifiable/hypothesis.md) |
+| Проблема в энкодере | опровергнута | [HYP-encoder-bottleneck](hypotheses/HYP-encoder-bottleneck/hypothesis.md) |
+| Scene nuisance — главное препятствие, relative вытаскивает тонкое | подтверждена | [HYP-scene-nuisance](hypotheses/HYP-scene-nuisance/hypothesis.md) |
+| Больше сцен даёт скачок | опровергнута | [HYP-data-scaling](hypotheses/HYP-data-scaling/hypothesis.md) |
+| Диагональная per-PC калибровка достаточна | неубедительно | [HYP-calibration](hypotheses/HYP-calibration/hypothesis.md) |
 
 ## Наблюдения (факты)
 
-- [FACT-psf-functional-distance](facts/fact-psf-functional-distance.md) — метрика «разницы влияния».
-- [FACT-psf-dataset-grid](facts/fact-psf-dataset-grid.md) — устройство 10k-датасета.
-- [FACT-nuisance-dominance](facts/fact-nuisance-dominance.md) — что определяет расстояние глобально.
-- [FACT-tails-vs-asymmetry](facts/fact-tails-vs-asymmetry.md) — хвосты и асимметрии.
-- [FACT-image-psf-information-gap](facts/fact-image-psf-information-gap.md) — сколько PSF в картинке.
-- [FACT-fisher-rank](facts/fact-fisher-rank.md) — Fisher-обусловленность.
+- [FACT-psf-functional-distance](../../facts/fact-psf-functional-distance.md) — метрика «разницы влияния».
+- [FACT-psf-dataset-grid](../../facts/fact-psf-dataset-grid.md) — устройство 10k-датасета.
+- [FACT-nuisance-dominance](../../facts/fact-nuisance-dominance.md) — что определяет расстояние глобально.
+- [FACT-tails-vs-asymmetry](../../facts/fact-tails-vs-asymmetry.md) — хвосты и асимметрии.
+- [FACT-image-psf-information-gap](../../facts/fact-image-psf-information-gap.md) — сколько PSF в картинке.
+- [FACT-fisher-rank](../../facts/fact-fisher-rank.md) — Fisher-обусловленность.
 
 ## Открытые вопросы
 
@@ -100,4 +104,4 @@ p(x | y, m) = ∫ p(x | y, h) q(h | y, m) dh,
 6. PSF-only VAE как gauge декодера.
 7. Downstream deblurring.
 
-Подробная хронология — [chronicle.md](chronicle.md).
+Подробная хронология — [chronicle.md](../../chronicle.md).

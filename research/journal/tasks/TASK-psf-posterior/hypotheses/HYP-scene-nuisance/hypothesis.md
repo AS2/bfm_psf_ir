@@ -1,6 +1,6 @@
 # HYP-scene-nuisance — scene nuisance — главное препятствие; relative-постановка вытаскивает тонкую PSF
 
-**Задача:** [TASK-psf-posterior](../task-psf-posterior.md)
+**Задача:** [TASK-psf-posterior](../../task.md)
 **Статус:** supported (подтверждена в заявленных границах)
 **Дата:** 2026-12-04
 
@@ -15,11 +15,11 @@
 
 ## Предпосылки
 
-- [FACT-image-psf-information-gap](../facts/fact-image-psf-information-gap.md):
+- [FACT-image-psf-information-gap](../../../../facts/fact-image-psf-information-gap.md):
   fixed-scene R²=0.9995 vs random-scene 0.019 — цена неизвестной сцены.
-- [FACT-nuisance-dominance](../facts/fact-nuisance-dominance.md): глобально
+- [FACT-nuisance-dominance](../../../../facts/fact-nuisance-dominance.md): глобально
   расстояние задают режим/масштаб/дефокус, а не аберрации.
-- [FACT-psf-functional-distance](../facts/fact-psf-functional-distance.md):
+- [FACT-psf-functional-distance](../../../../facts/fact-psf-functional-distance.md):
   метрика на откликах, а не на пикселях PSF.
 - Литература: diversity делает wavefront идентифицируемым
   (arXiv:2006.01438, 2210.00632, 2211.05242).
@@ -40,13 +40,14 @@ coarse-параметров — не ниже; дальние PC могут ос
 
 ## Эксперименты
 
-- [EXP-relative-clip](../experiments/exp-relative-clip.md) — отрицательный.
-- [EXP-relative-pixel](../experiments/exp-relative-pixel.md) — основной.
-- [EXP-matched-pair](../experiments/exp-matched-pair.md) — контроль.
+- [EXP-relative-clip](experiments/EXP-relative-clip/experiment.md) — отрицательный.
+- [EXP-relative-pixel](experiments/EXP-relative-pixel/experiment.md) — основной.
+- [EXP-matched-pair](experiments/EXP-matched-pair/experiment.md) — контроль.
 
 ## Вердикт: подтверждена (PC1/PC2), частично (PC3–PC7), нет (PC8+)
 
-Лучшая модель v4 (128×128, width 64), 300 held-out сцен, random-пары:
+Лучшая модель v4 (128×128, width 64), eval на 100 тестовых сценах
+(`n_test_scenes=100` в чекпоинте; в docs — пересчёт на 300), random-пары:
 
 | PC | rel R² | abs R² |
 |---|---:|---:|
@@ -69,6 +70,6 @@ v2 был нестабилен, стабилизация потребовала 
 ## Что дальше
 
 - Matched-pair training/fine-tune для PC4–PC7.
-- Difference logvar + NLL на Δ — калибровка ([HYP-calibration](hyp-calibration.md)).
+- Difference logvar + NLL на Δ — калибровка ([HYP-calibration](../HYP-calibration/hypothesis.md)).
 - Multi-image/phase diversity как следующий уровень.
 - Relative на Zernike-target — ablation интерпретируемости.
