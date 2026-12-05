@@ -1,10 +1,21 @@
-# FACT-psf-functional-distance — «разница влияния» PSF считается спектральной формулой
+---
+id: FACT-psf-functional-distance
+type: fact
+title: "«Разница влияния» PSF считается спектральной формулой"
+source_type: script
+confidence: high
+status: active
+created: 2026-12-04
+evidence: ["scripts/psf_diversity.py", "docs/psf-diversity.md", ".scratch/psf_diversity/validation_kernel_mse_all.json"]
+---
 
-**Источник:** `scripts/psf_diversity.py`; `docs/psf-diversity.md` §2;
-артефакты `.scratch/psf_diversity/`.
-**Уверенность:** high.
+# FACT-psf-functional-distance
 
-## Факт
+## Факт - короткая формулировка
+
+MSE разницы размытий двух PSF равен спектральной свёртке `S_x·|ΔH|²` и воспроизводит реальный RMSE со Spearman 0.998.
+
+## Факт - полная формулировка
 
 Для двух PSF `h_i`, `h_j` (сумма 1) и пробных изображений `x` средний MSE
 размытий выражается через спектры:
@@ -16,12 +27,13 @@ E_x || y_i − y_j ||² = (1/N²) Σ_ω S_x(ω) · |H_i(ω) − H_j(ω)|²,
 где `H = DFT(h)`, `S_x(ω) = E|X(ω)|²`. Это позволяет считать расстояние
 одним FFT на PSF, без свёртки каждой картинки.
 
-Валидация на 60 парах PSF и 47 пробных изображениях 256×256:
+Валидация на 60 парах PSF и 47 пробных изображениях 256×256
+(`.scratch/psf_diversity/validation_kernel_mse_all.json`):
 
 | проверка | Spearman | median(факт / предсказание) |
 |---|---:|---:|
-| `mse`-метрика vs фактический RMSE | **0.998** | **0.913** |
-| спектральная формула на сетке 256 vs факт | 0.999 | 1.044 |
+| `mse`-метрика vs фактический RMSE | **0.9982** | **0.9134** |
+| спектральная формула на сетке 256 vs факт | 0.9994 | 1.0443 |
 | `grad`-метрика (|ω|¹) vs обычный RMSE | 0.971 | 0.793 |
 
 Семейство метрик: вес `W(ω) = S_x(ω)·|ω|^β`, β=0 — `mse` (основная),
@@ -44,10 +56,3 @@ Spearman 0.944 по расстояниям, но Jaccard множеств 64 э�
   --psf-dir data/processed/psf_micro_grid_10k \
   --corpus data/processed/image_corpus_256
 ```
-
-## Где использовался
-
-- [HYP-scene-nuisance](../tasks/TASK-psf-posterior/hypotheses/HYP-scene-nuisance/hypothesis.md) — обоснование
-  relative-постановки (метрика на откликах, а не на пикселях PSF).
-- [EXP-relative-pixel](../tasks/TASK-psf-posterior/hypotheses/HYP-scene-nuisance/experiments/EXP-relative-pixel/experiment.md) — выбор target
-  и способ сравнения PSF.

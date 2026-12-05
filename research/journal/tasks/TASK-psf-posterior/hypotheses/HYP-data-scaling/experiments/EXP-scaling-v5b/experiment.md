@@ -1,9 +1,19 @@
-# EXP-scaling-v5b — data scaling: 500 → 700/1000 сцен
+---
+id: EXP-scaling-v5b
+type: experiment
+title: "Data scaling: 500 → 700/1000 сцен"
+hypothesis: HYP-data-scaling
+kind: study
+status: done
+created: 2026-12-05
+git: null
+config: null
+also_tests: []
+---
 
-**Гипотеза:** [HYP-data-scaling](../../hypothesis.md)
-**Тип:** study
-**Статус:** выполнен (исторический; в rkit не зарегистрирован)
-**Дата:** 2026-12-05, ночь
+# EXP-scaling-v5b
+
+**Гипотеза:** [[HYP-data-scaling]]
 
 ## Что проверяем
 
@@ -13,14 +23,25 @@
 ## Установка
 
 - v5: 1000/150/200 сцен, 128×128, width 64 — **OOM/SIGKILL** (15 ГБ RAM):
-  `train_relative_pixel.py` держит `imgs` и копии пар.
+  loader держит `imgs` и копии пар.
 - v5b: 700/150/200 сцен, 128×128, width 64, 40 эпох; best epoch 6.
 - Eval: `n_test_scenes=200` в чекпоинте (в docs — пересчёт на 300);
-  random/hard-пары, те же метрики per-PC, что и v4.
+  random/hard-пары.
+
+## Методология
+
+- Тот же Siamese CNN и loss, что в v4; меняется только число train-сцен.
+- v5b — безопасный вариант после OOM: 700 сцен вместо 1000.
+- Сравнение с v4 на одинаковых eval-сценах.
+
+## Методология в наблюдениях и анализе
+
+- Per-PC Δ между v4 и v5b; среднее PC1–PC7.
+- Фиксация OOM-условий (15 ГБ, параллельные процессы, память loader'а).
+- Проверка, не объясняется ли деградация другим числом test-сцен
+  (в чекпоинте 200 против 100 у v4).
 
 ## Результаты
-
-Сравнение с v4 (500 сцен) на одинаковых eval-сценах:
 
 | PC | v4 (500) | v5b (700) | Δ |
 |---|---:|---:|---:|
@@ -33,23 +54,19 @@
 | PC6 | 0.412 | 0.397 | −0.015 |
 | PC7 | 0.391 | 0.366 | −0.025 |
 
-Среднее PC1–PC7: v4 **0.622**, v5b **0.592**; total rel −0.010 vs −0.002.
+Среднее PC1–PC7: v4 0.622, v5b 0.592; total rel −0.010 vs −0.002.
 
 ## Finding
 
 Скачка нет: PC1 немного растёт, но PC3–PC5 деградируют, среднее падает.
 Предел в диапазоне 500–700 сцен — не объём данных, а обусловленность/
-информация (см. [FACT-fisher-rank](../../../../../../facts/fact-fisher-rank.md)
-и [EXP-fisher-identifiability](../../../HYP-absolute-identifiable/experiments/EXP-fisher-identifiability/experiment.md)).
-1000 сцен не влезают в память; вывод — масштабировать не число сцен, а
-разнообразие PSF (страты), либо переходить к multi-image/phase diversity.
+информация. 1000 сцен не влезают в память; масштабировать нужно не число
+сцен, а разнообразие PSF (страты) либо переходить к multi-image/phase
+diversity.
 
-Уроки по памяти: один тяжёлый процесс за раз; параллельный covariance sweep
-тоже был убит OOM (exit 137); loader переписать на выдачу пар батчами.
+## Ссылки
 
-## Провенанс
-
-- `runs/relative_pixel_v5b/metrics.json`; `runs/relative_pixel_v5/` — пусто
-  (прогон убит OOM до записи метрик).
-- `docs/psf-embedding-results.md` §12; `docs/psf-research-log.md` §E7.
-- Скрипт: `scripts/train_relative_pixel.py`.
+- `runs/relative_pixel_v5b/metrics.json`
+- `runs/relative_pixel_v5/` — пусто (прогон убит OOM до записи метрик)
+- `docs/psf-embedding-results.md` §12; `docs/psf-research-log.md` §E7
+- `scripts/train_relative_pixel.py`

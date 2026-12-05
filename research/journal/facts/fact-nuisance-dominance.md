@@ -1,33 +1,45 @@
-# FACT-nuisance-dominance — глобально расстояние между PSF задают nuisance-факторы, а не тип аберрации
+---
+id: FACT-nuisance-dominance
+type: fact
+title: "Глобально расстояние между PSF задают nuisance-факторы, а не тип аберрации"
+source_type: script
+confidence: high
+status: active
+created: 2026-12-04
+evidence: [".scratch/psf_diversity/drivers_kernel_mse_all.json", ".scratch/psf_diversity/drivers_wf_depth0_grad.json", "docs/psf-diversity.md"]
+---
 
-**Источник:** `docs/psf-diversity.md` §5.2–5.3, §5.5;
-`scripts/psf_diversity.py` (drivers, graph).
-**Уверенность:** high.
+# FACT-nuisance-dominance
 
-## Факт
+## Факт - короткая формулировка
 
-Разложение дисперсии парных расстояний (η², 300k пар, MSE-метрика, 10k PSF):
+Глобально расстояние между PSF задают режим, масштаб и z; семейство аберраций объясняет лишь 0.005% дисперсии.
+
+## Факт - полная формулировка
+
+Разложение дисперсии парных расстояний (η², ~300k пар, MSE-метрика, 10k PSF,
+`.scratch/psf_diversity/drivers_kernel_mse_all.json`):
 
 | фактор | η² |
 |---|---:|
-| imaging_mode (confocal/widefield) | **0.056** |
+| imaging_mode (confocal/widefield) | **0.0562** |
 | NA (|Δ|) | 0.0094 |
 | pixel_nm (|Δ|) | 0.0042 |
 | z_um (|Δ|) | 0.0040 |
 | objective (same/diff) | 0.0037 |
 | depth_bin | 0.0011 |
 | rms_rad (|Δ|) | 0.0009 |
-| **grid_family** | **0.00005** |
+| **grid_family** | **0.000053** |
 
 Средние расстояния: same/different family 0.243/0.247 (−1.5%);
-same/different mode 0.208/0.285 (−27%); same/different objective
+same/different mode 0.207/0.285 (−27%); same/different objective
 0.216/0.249 (−13%).
 
 Причина: 80% данных имеют `z>0`; defocus от глубины и смена objective
 меняют PSF сильнее, чем мягкая аберрация с `rms≈0.14`.
 
-**Внутри страты** картина меняется. Для `z=0`, widefield, внутри каждого
-objective отношение within/between по family:
+**Внутри страты** картина меняется. Для `z=0`, widefield, отношение
+within/between по family:
 
 | objective | within/between |
 |---|---:|
@@ -60,10 +72,3 @@ AMI сообществ с режимом 0.376, с семейством 0.199, �
 .venv/bin/python scripts/psf_diversity.py drivers \
   --psf-dir data/processed/psf_micro_grid_10k --metric mse
 ```
-
-## Где использовался
-
-- [HYP-scene-nuisance](../tasks/TASK-psf-posterior/hypotheses/HYP-scene-nuisance/hypothesis.md) — nuisance как
-  главный источник ошибки; необходимость стратификации/relative.
-- [TASK-psf-posterior](../tasks/TASK-psf-posterior/task.md) — требование стратифицированной
-  оценки (objective × z-bin × mode), а не глобального MSE.

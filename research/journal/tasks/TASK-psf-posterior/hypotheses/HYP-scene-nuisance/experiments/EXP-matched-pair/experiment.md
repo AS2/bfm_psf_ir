@@ -1,9 +1,19 @@
-# EXP-matched-pair — контроль: тонкий сигнал не объясняется coarse-параметрами
+---
+id: EXP-matched-pair
+type: experiment
+title: "Контроль: тонкий сигнал не объясняется coarse-параметрами"
+hypothesis: HYP-scene-nuisance
+kind: probe
+status: done
+created: 2026-12-05
+git: null
+config: null
+also_tests: []
+---
 
-**Гипотеза:** [HYP-scene-nuisance](../../hypothesis.md)
-**Тип:** probe (контроль)
-**Статус:** выполнен (исторический; в rkit не зарегистрирован)
-**Дата:** 2026-12-05, ночь
+# EXP-matched-pair
+
+**Гипотеза:** [[HYP-scene-nuisance]]
 
 ## Что проверяем
 
@@ -18,6 +28,20 @@
   `|ΔPC0| < 0.7`, `|ΔPC3| < 0.7`; максимизируется `||ΔPC1:16||`.
 - 2 медицинские сцены на пару; 600 сэмплов.
 - Оценка — модель v4.
+
+## Методология
+
+- Greedy-выбор пар без повторов PSF; приоритет — максимальная разница
+  тонкой части при близких coarse-параметрах.
+- Каждая пара размывается двумя медицинскими сценами (diversity сцены
+  внутри пары сохраняется).
+- Оценка той же метрикой per-PC, что и в relative-прогоне.
+
+## Методология в наблюдениях и анализе
+
+- Сравнение rel/abs R² по PC1–PC7 с random-парами.
+- Контроль дизайна: PC3 намеренно почти одинаков — его rel R² шумный,
+  смотреть abs R² и интерпретировать с осторожностью.
 
 ## Результаты
 
@@ -37,14 +61,13 @@ rel total 0.0396.
 ## Finding
 
 При фиксированных coarse-параметрах PC1/PC2 остаются ~0.94 — тонкий сигнал
-**не объясняется coarse-конфаундингом**. Отрицательный rel R² на PC3 —
-артефакт дизайна: PC3 в matched-парах специально почти одинаков, малая
-дисперсия знаменателя делает R² шумным; abs R² на PC3 при этом 0.481.
-То же ограничение у PC7 (0.061). Этот контроль — обязательный аргумент в
-пользу HYP-scene-nuisance.
+не объясняется coarse-конфаундингом. Отрицательный rel R² на PC3 — артефакт
+дизайна: PC3 в matched-парах специально почти одинаков, малая дисперсия
+знаменателя делает R² шумным; abs R² на PC3 при этом 0.481. То же
+ограничение у PC7 (0.061).
 
-## Провенанс
+## Ссылки
 
-- `runs/matched_pair_v4/metrics.json`, `runs/matched_pair_v3/metrics.json`.
-- `docs/psf-research-log.md` §E2; `docs/psf-embedding-results.md` §12.
-- Скрипт: `scripts/matched_pair_test.py`.
+- `runs/matched_pair_v4/metrics.json`, `runs/matched_pair_v3/metrics.json`
+- `docs/psf-research-log.md` §E2; `docs/psf-embedding-results.md` §12
+- `scripts/matched_pair_test.py`

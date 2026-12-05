@@ -1,9 +1,21 @@
-# FACT-tails-vs-asymmetry — хвосты и асимметрии — две разные популяции
+---
+id: FACT-tails-vs-asymmetry
+type: fact
+title: "Хвосты и асимметрии PSF — две разные популяции"
+source_type: script
+confidence: high
+status: active
+created: 2026-12-04
+evidence: ["docs/psf-diversity.md", ".scratch/psf_diversity/rarity.json"]
+---
 
-**Источник:** `docs/psf-diversity.md` §5.6; `.scratch/psf_diversity/tails*`.
-**Уверенность:** high.
+# FACT-tails-vs-asymmetry
 
-## Факт
+## Факт - короткая формулировка
+
+Большие хвосты PSF даёт widefield с высоким z, а сильные асимметрии — confocal astigmatism; это разные популяции.
+
+## Факт - полная формулировка
 
 В 10k grid-датасете есть и большие хвосты, и сильные асимметрии, но это
 разные популяции.
@@ -30,14 +42,15 @@
 при росте severity 0.25 → 1.25 (радиус Эйри ~3.4 px).
 
 Распределение тяжёлое: медиана расстояния до средней PSF 0.158,
-p90 0.354, p99 0.481; top 10% самых необычных PSF дают 40.9% дисперсии.
-Но эти 10% — в основном widefield high-z дефокус. Сильные визуально
-интересные формы редки: `anisotropy<0.8` — 1.9%, `ring_score>2%` — 1.4%.
+p90 0.354, p99 0.481; top 10% самых необычных PSF дают 40.9% дисперсии
+(`.scratch/psf_diversity/rarity.json`). Но эти 10% — в основном widefield
+high-z дефокус. Сильные визуально интересные формы редки:
+`anisotropy<0.8` — 1.9%, `ring_score>2%` — 1.4%.
 
 ## Условия применимости
 
 - Метрики `r99`, `tail20`, `anisotropy`, `ring_score` — из
-  `scripts/psf_shape_stats.py`/`psf_diversity.py`; определения в §5.6.
+  `scripts/psf_shape_stats.py`/`psf_diversity.py`.
 - Выводы — для синтетического grid-дизайна.
 
 ## Как проверить
@@ -46,10 +59,3 @@ p90 0.354, p99 0.481; top 10% самых необычных PSF дают 40.9% �
 .venv/bin/python scripts/psf_diversity.py tails \
   --psf-dir data/processed/psf_micro_grid_10k
 ```
-
-## Где использовался
-
-- [FACT-image-psf-information-gap](fact-image-psf-information-gap.md) —
-  редкость усиливает коллапс к среднему.
-- [TASK-psf-posterior](../tasks/TASK-psf-posterior/task.md) — требование
-  стратифицированной оценки редких случаев, а не глобального MSE.

@@ -1,32 +1,43 @@
-# FACT-psf-dataset-grid — устройство 10k-датасета PSF
+---
+id: FACT-psf-dataset-grid
+type: fact
+title: "Устройство 10k-датасета PSF"
+source_type: script
+confidence: high
+status: active
+created: 2026-12-04
+evidence: ["data/processed/psf_micro_grid_10k/metadata.parquet", "docs/psf-diversity.md", "docs/handoff_new_chat.md"]
+---
 
-**Источник:** `docs/psf-diversity.md` §4; `docs/handoff_new_chat.md`;
-`data/processed/psf_micro_grid_10k/metadata.parquet`;
-`data/processed/psf_micro_confocal_deabe_10k/metadata.parquet`.
-**Уверенность:** high.
+# FACT-psf-dataset-grid
 
-## Факт
+## Факт - короткая формулировка
 
-Основной датасет `psf_micro_grid_10k` — сбалансированный grid-дизайн
+`psf_micro_grid_10k` — сбалансированный grid из 10 000 PSF: 10 objectives × 8 семейств × 5 severity × 5 depth bins × 5 повторов.
+
+## Факт - полная формулировка
+
+Основной датасет `psf_micro_grid_10k` — grid-дизайн
 `10 objectives × 8 families × 5 severities × 5 depth bins × 5 повторов`
 = 10 000 PSF, 161×161, PSF нормированы (сумма 1).
 
-Состав:
+Состав (проверено по `metadata.parquet`):
 
-- 50% confocal / 50% widefield; 70% полихроматические; 80% с `z > 0`.
+- 50% confocal / 50% widefield (5000/5000); 70% полихроматические
+  (7000); 80% с `z > 0`.
 - `n_g = 1.515` — константа во всех 10k (как unknown не выучивается).
-- `n_s ∈ {1.33, 1.45, 1.47}`; `t_g` 160–180 µm; `z` 0–48 µm;
-  `sample_thickness` 5–50 µm.
+- `n_s ∈ {1.33, 1.45, 1.47}`; `t_g` 160–180 µm; `z` 0–48.3 µm
+  (mean 9.8); `sample_thickness` 5–50 µm.
 - Радиус Эйри 2.44–4.88 px (медиана 3.25); pixel factor 0.5–1.0 от `λ/(4NA)`.
-- Аберрации мягкие: `rms_rad` 0–0.40 (среднее 0.14), Strehl 0.854–1.0
-  (среднее 0.970); семейства: `none`, `defocus`, `astigmatism`, `coma`,
-  `trefoil`, `spherical`, `mixed_low`, `mixed_all`.
+- Аберрации мягкие: `rms_rad` 0–0.397 (mean 0.141), `strehl_zernike`
+  0.854–1.0 (mean 0.970); семейства: `none`, `defocus`, `astigmatism`,
+  `coma`, `trefoil`, `spherical`, `mixed_low`, `mixed_all` (по 1250).
 - `coeff_raw_osa` — сырые OSA-коэффициенты (max polynomial = 1), активны
   моды 3..14; severity 0.25–1.25 от границ DeAbe.
 
 Отдельный набор `psf_micro_confocal_deabe_10k` (confocal, DeAbe) — 10 000 PSF
 161×161, `rms_rad` 0.19–1.15, Strehl 0.27–0.97; использовался в
-embedding-экспериментах. Это **другой** датасет: не смешивать числа.
+embedding-экспериментах. Это другой датасет: не смешивать числа.
 
 ## Условия применимости
 
@@ -41,13 +52,12 @@ embedding-экспериментах. Это **другой** датасет: н
 .venv/bin/python - <<'PY'
 import pandas as pd
 m = pd.read_parquet("data/processed/psf_micro_grid_10k/metadata.parquet")
-print(m[["n_g","n_s","t_g_nm","z_um","imaging_mode"]].describe(include="all"))
+print(len(m))
+print(m.imaging_mode.value_counts().to_dict())
+print("z>0:", float((m.z_um > 0).mean()))
+print("n_g:", sorted(m.n_g.unique()))
+print("n_s:", sorted(m.n_s.dropna().unique()))
+print("rms:", m.rms_rad.min(), m.rms_rad.mean(), m.rms_rad.max())
+print("strehl:", m.strehl_zernike.min(), m.strehl_zernike.mean(), m.strehl_zernike.max())
 PY
 ```
-
-## Где использовался
-
-- [FACT-nuisance-dominance](fact-nuisance-dominance.md) — разложение дисперсии.
-- [FACT-tails-vs-asymmetry](fact-tails-vs-asymmetry.md) — популяции хвостов.
-- [HYP-absolute-identifiable](../tasks/TASK-psf-posterior/hypotheses/HYP-absolute-identifiable/hypothesis.md) —
-  почему metadata даёт короткий путь.

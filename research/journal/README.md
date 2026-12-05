@@ -3,8 +3,8 @@
 Индекс по задачам. Иерархия: задача → гипотезы → эксперименты → отчёт
 (`experiment.md`) и логи (`runs/`).
 
-`rkit graph` показывает ту же структуру, но только для узлов, созданных
-через `rkit`; этот журнал — обычные md, в rkit ещё не зарегистрирован.
+`rkit graph` строит ту же структуру, но только для узлов, созданных через
+`rkit`; этот журнал — обычные md, в rkit ещё не зарегистрирован.
 
 ## TASK-psf-posterior — q(h | m, y)
 
@@ -27,7 +27,7 @@
 - [HYP-calibration](tasks/TASK-psf-posterior/hypotheses/HYP-calibration/hypothesis.md) — inconclusive
   - [EXP-calibration](tasks/TASK-psf-posterior/hypotheses/HYP-calibration/experiments/EXP-calibration/experiment.md) — study
 
-Факты (сквозные):
+Факты (однострочные наблюдения — в [индексе](facts/INDEX.md)):
 
 - [FACT-psf-functional-distance](facts/fact-psf-functional-distance.md)
 - [FACT-psf-dataset-grid](facts/fact-psf-dataset-grid.md)

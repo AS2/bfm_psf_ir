@@ -1,9 +1,19 @@
-# EXP-relative-clip — relative-постановка на CLIP-признаках
+---
+id: EXP-relative-clip
+type: experiment
+title: "Relative-постановка на CLIP-признаках"
+hypothesis: HYP-scene-nuisance
+kind: probe
+status: done
+created: 2026-12-05
+git: null
+config: null
+also_tests: []
+---
 
-**Гипотеза:** [HYP-scene-nuisance](../../hypothesis.md)
-**Тип:** probe
-**Статус:** выполнен (исторический; в rkit не зарегистрирован)
-**Дата:** 2026-12-05, ночь
+# EXP-relative-clip
+
+**Гипотеза:** [[HYP-scene-nuisance]]
 
 ## Что проверяем
 
@@ -13,8 +23,19 @@
 ## Установка
 
 - 12k пар (1500 сцен × 8 пар), общая сцена, разные PSF.
-- Признаки: CLIP ViT-B/32 (frozen); shared MLP.
-- Loss: NLL + `MSE(mu1−mu2, t1−t2)`; target — PCA-128.
+- Target — PCA-128; сплиты те же, что в continuous-протоколе.
+
+## Методология
+
+- Признаки: CLIP ViT-B/32 (frozen), shared MLP.
+- Loss: NLL + `MSE(mu1−mu2, t1−t2)`; absolute anchor отсутствует.
+
+## Методология в наблюдениях и анализе
+
+- Relative R² по всем PC и total.
+- Absolute R² — не ломается ли gauge.
+- Retrieval top-1 — выравнивается ли `mu` с истинным кодом.
+- Сравнение с pixel-relative — где теряется сигнал.
 
 ## Результаты
 
@@ -30,13 +51,11 @@
 ## Finding
 
 CLIP-признаки не содержат тонкой разницы: relative-лосс вытаскивает только
-PC0 (масштаб). Значит, семантический энкодер выбрасывает low-level
-информацию, и для тонкой PSF нужен пиксельный вход. Это отрицательный
-результат для HYP-scene-nuisance в части «достаточно любого энкодера», но
-не для самой relative-идеи.
+PC0 (масштаб). Семантический энкодер выбрасывает low-level информацию;
+для тонкой PSF нужен пиксельный вход.
 
-## Провенанс
+## Ссылки
 
-- `runs/relative_clip_deabe/metrics.json`.
-- `docs/psf-embedding-results.md` §9.
-- Скрипт: `scripts/train_relative_clip.py`.
+- `runs/relative_clip_deabe/metrics.json`
+- `docs/psf-embedding-results.md` §9
+- `scripts/train_relative_clip.py`

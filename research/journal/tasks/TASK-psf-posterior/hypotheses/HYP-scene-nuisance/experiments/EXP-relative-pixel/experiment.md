@@ -1,9 +1,19 @@
-# EXP-relative-pixel — relative-постановка на пикселях: v1 → v4
+---
+id: EXP-relative-pixel
+type: experiment
+title: "Relative-постановка на пикселях: v1 → v4"
+hypothesis: HYP-scene-nuisance
+kind: study
+status: done
+created: 2026-12-04
+git: null
+config: null
+also_tests: []
+---
 
-**Гипотеза:** [HYP-scene-nuisance](../../hypothesis.md)
-**Тип:** study
-**Статус:** выполнен (исторический; в rkit не зарегистрирован)
-**Дата:** 2026-12-04 — 2026-12-05, ночь
+# EXP-relative-pixel
+
+**Гипотеза:** [[HYP-scene-nuisance]]
 
 ## Что проверяем
 
@@ -22,13 +32,27 @@ Siamese CNN на пикселях; target — PCA-128; общая сцена в 
 | v4 | 500/100/100 | 128×128 | width 64 |
 
 Масштабирование 500 → 700/1000 сцен вынесено в отдельный эксперимент
-[EXP-scaling-v5b](../../../HYP-data-scaling/experiments/EXP-scaling-v5b/experiment.md).
+`EXP-scaling-v5b`.
 
-Нормированный loss: `err / (||Δt||² + 1e-2)`; anchor 0.01 для gauge/retrieval.
+## Методология
+
+- Siamese CNN с общей головой; вход — два размытия одной сцены.
+- Нормированный relative loss: `err / (||Δt||² + 1e-2)`, чтобы экстремальные
+  пары не доминировали.
+- Mix hard/easy 50/50 (hard — по разнице тонких PC).
+- Маленький absolute anchor (0.01) для gauge/retrieval.
+- fine weight 2.0, 50 эпох (v4 — 40), early stop.
+
+## Методология в наблюдениях и анализе
+
+- Per-PC relative и absolute R² на random-парах — основная метрика.
+- Hard-пары — отдельная проверка, что сигнал не selection effect.
+- Мониторинг стабильности: best epoch, val_rel (в v2 loss взрывался).
+- Сравнение v1→v4 по PC1–PC7 — где именно помогает ёмкость/разрешение.
 
 ## Результаты
 
-### v1 — первый relative
+### v1
 
 | | abs | rel |
 |---|---:|---:|
@@ -39,11 +63,9 @@ Siamese CNN на пикселях; target — PCA-128; общая сцена в 
 | PC3 | 0.450 | **0.468** |
 | PC7 | 0.250 | **0.292** |
 
-Впервые тонкие PC положительны, но слабо.
-
 ### v2 — relative-only + fine weights + hard pairs
 
-Обучение нестабильно (best epoch 1, большой val_rel). Hard-пары:
+Обучение нестабильно (best epoch 1). Hard-пары:
 
 | PC | hard rel R² | random rel R² |
 |---|---:|---:|
@@ -54,8 +76,6 @@ Siamese CNN на пикселях; target — PCA-128; общая сцена в 
 | PC4 | 0.251 | 0.199 |
 | PC6 | 0.028 | −0.002 |
 | PC7 | 0.353 | 0.044 |
-
-Сигнал есть на random-парах → не selection effect; total −0.039.
 
 ### v3 — стабилизированный loss
 
@@ -73,8 +93,6 @@ best epoch 5, val_rel ≈ 0.95 (в v2 было ~535). Eval на 100 тестов
 | PC6 | 0.459 | 0.438 |
 | PC7 | 0.245 | 0.230 |
 
-total rel −0.0008; abs −0.036.
-
 ### v4 — 128×128, width 64 (лучший)
 
 best epoch 12:
@@ -90,32 +108,19 @@ best epoch 12:
 | PC6 | 0.412 | 0.474 | 0.391 |
 | PC7 | 0.391 | 0.622 | 0.343 |
 
-total rel −0.010; abs −0.035.
-
-### v5 / v5b — data scaling
-
-Вынесено в [EXP-scaling-v5b](../../../HYP-data-scaling/experiments/EXP-scaling-v5b/experiment.md):
-700 сцен дают сопоставимый результат, 1000 — OOM. Скачка нет.
-
 ## Finding
 
-Relative-постановка действительно вытаскивает тонкую PSF: PC1/PC2 растут с
-0.15–0.19 (v1) до 0.88–0.91 (v4), при контроле coarse-параметров — до
-0.94 (matched-pair). Стабилизация потребовала нормированного loss, mix
-hard/easy и маленького absolute anchor; относительный-only режим без anchor
-нестабилен. PC3–PC7 частично извлекаются (0.4–0.6), дальние PC (8+) — нет;
-total R² остаётся отрицательным. Data scaling 500→700 не помогает
-(см. [EXP-scaling-v5b](../../../HYP-data-scaling/experiments/EXP-scaling-v5b/experiment.md)).
-OOM-уроки: 15 ГБ RAM, один тяжёлый процесс за раз, loader переписать на
-выдачу пар батчами.
+Relative-постановка вытаскивает тонкую PSF: PC1/PC2 растут с 0.15–0.19 (v1)
+до 0.88–0.91 (v4); при контроле coarse-параметров — до 0.94. Стабилизация
+потребовала нормированного loss, mix hard/easy и маленького anchor;
+relative-only режим нестабилен. PC3–PC7 частично извлекаются (0.4–0.6),
+дальние PC (8+) — нет; total R² остаётся отрицательным.
 
-## Провенанс
+## Ссылки
 
-- `runs/relative_pixel_deabe/metrics.json` (v1),
-  `runs/relative_pixel_v2/metrics.json`,
-  `runs/relative_pixel_v3/metrics.json`,
-  `runs/relative_pixel_v4/metrics.json`.
-- v5/v5b — см. `runs/relative_pixel_v5b/metrics.json` и
-  [EXP-scaling-v5b](../../../HYP-data-scaling/experiments/EXP-scaling-v5b/experiment.md).
-- `docs/psf-embedding-results.md` §9–12; `docs/psf-research-log.md` §E1–E4, E7.
-- Скрипт: `scripts/train_relative_pixel.py`.
+- `runs/relative_pixel_deabe/metrics.json` (v1)
+- `runs/relative_pixel_v2/metrics.json`
+- `runs/relative_pixel_v3/metrics.json`
+- `runs/relative_pixel_v4/metrics.json`
+- `docs/psf-embedding-results.md` §9–12; `docs/psf-research-log.md` §E1–E4
+- `scripts/train_relative_pixel.py`

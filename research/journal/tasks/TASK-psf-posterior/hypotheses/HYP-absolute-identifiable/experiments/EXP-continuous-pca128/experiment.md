@@ -1,9 +1,19 @@
-# EXP-continuous-pca128 — непрерывный posterior по PCA-128: абсолютный прогон
+---
+id: EXP-continuous-pca128
+type: experiment
+title: "Непрерывный posterior по PCA-128: абсолютный прогон"
+hypothesis: HYP-absolute-identifiable
+kind: study
+status: done
+created: 2026-12-04
+git: null
+config: null
+also_tests: []
+---
 
-**Гипотеза:** [HYP-absolute-identifiable](../../hypothesis.md)
-**Тип:** study
-**Статус:** выполнен (исторический; в rkit не зарегистрирован)
-**Дата:** 2026-12-04 — 2026-12-05, ночь
+# EXP-continuous-pca128
+
+**Гипотеза:** [[HYP-absolute-identifiable]]
 
 ## Что проверяем
 
@@ -17,8 +27,22 @@
 - PSF-split: пул 512 → train/val/test **358/77/77**.
 - Scene-split: **1500/300/300** медицинских сцен; K=16 PSF на сцену;
   пары 24k/4.8k/4.8k.
-- Модель: `[CLIP ViT-B/32; metadata] → mu, logvar` (128-d), Gaussian NLL,
-  early stopping по val NLL; 100 эпох.
+- 100 эпох, early stopping по val NLL.
+
+## Методология
+
+- Вход: CLIP ViT-B/32 (frozen) + metadata.
+- Голова: `[CLIP; metadata] → mu, logvar` (128-d).
+- Loss: Gaussian NLL; dropout; early stopping.
+
+## Методология в наблюдениях и анализе
+
+- Per-PC R² — основная метрика; total R² фиксируется, но не используется
+  как критерий.
+- Ridge-проба на тех же признаках — отделяет информационный предел от
+  ёмкости MLP.
+- 16-d target — проверка, что провал не в размерности.
+- Диагностика: coverage@90%, OOD AUROC, reconstruction NCC, кривая val NLL.
 
 ## Результаты
 
@@ -47,7 +71,7 @@ Per-PC R²:
 | PC6 | 0.010 | −0.131 | −0.093 |
 | PC7 | 0.007 | 0.045 | **0.325** |
 
-Ridge-проба (проверка, что провал не в MLP):
+Ridge-проба:
 
 | features | total R² | PC0 | PC3 |
 |---|---:|---:|---:|
@@ -55,22 +79,20 @@ Ridge-проба (проверка, что провал не в MLP):
 | CLIP | −0.054 | 0.847 | 0.636 |
 | metadata | −0.041 | 0.340 | −0.100 |
 
-16-d target (проверка, что провал не в размерности): test R² **−0.062**,
-top-1 0.038, coverage 0.155, best epoch 1.
+16-d target: test R² **−0.062**, top-1 0.038, coverage 0.155, best epoch 1.
 
 ## Finding
 
 Модель переобучается с первой эпохи и коллапсирует к среднему. Крупный
-масштаб/NA/дефокус (PC0/PC3) частично предсказуем — и metadata, и CLIP
-дают PC0 0.86/PC3 0.64. Тонкая форма (PC1/PC2/PC4+) не предсказывается:
-R² ≤ 0 у MLP и у Ridge. Значит, проблема не в ёмкости/оптимизации, а в
-информации: одна размытая картинка с неизвестной сценой не определяет
-тонкую PSF. Total R² — неправильная метрика; нужны per-PC + калибровка.
+масштаб/NA/дефокус (PC0/PC3) частично предсказуем; тонкая форма
+(PC1/PC2/PC4+) не предсказывается ни MLP, ни Ridge. Проблема не в
+ёмкости/оптимизации, а в информации: одна размытая картинка с неизвестной
+сценой не определяет тонкую PSF. Total R² — неправильная метрика.
 
-## Провенанс
+## Ссылки
 
-- `runs/psf_embedding_deabe/metrics.json`;
-  `runs/psf_embedding_deabe_16d/metrics.json`.
-- `docs/psf-embedding-results.md` §1–5.
-- Скрипты: `scripts/build_psf_targets.py`, `scripts/build_continuous_pairs.py`,
-  `scripts/train_psf_embedding.py`.
+- `runs/psf_embedding_deabe/metrics.json`
+- `runs/psf_embedding_deabe_16d/metrics.json`
+- `docs/psf-embedding-results.md` §1–5
+- `scripts/build_psf_targets.py`, `scripts/build_continuous_pairs.py`,
+  `scripts/train_psf_embedding.py`

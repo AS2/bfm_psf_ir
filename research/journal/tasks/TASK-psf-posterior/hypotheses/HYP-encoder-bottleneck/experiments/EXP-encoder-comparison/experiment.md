@@ -1,9 +1,19 @@
-# EXP-encoder-comparison — сравнение энкодеров при одном протоколе
+---
+id: EXP-encoder-comparison
+type: experiment
+title: "Сравнение энкодеров при одном протоколе"
+hypothesis: HYP-encoder-bottleneck
+kind: study
+status: done
+created: 2026-12-05
+git: null
+config: null
+also_tests: []
+---
 
-**Гипотеза:** [HYP-encoder-bottleneck](../../hypothesis.md)
-**Тип:** study
-**Статус:** выполнен (исторический; в rkit не зарегистрирован)
-**Дата:** 2026-12-05, ночь
+# EXP-encoder-comparison
+
+**Гипотеза:** [[HYP-encoder-bottleneck]]
 
 ## Что проверяем
 
@@ -14,10 +24,23 @@
 
 Один протокол (PSF-split, scene-split, PCA-128 target, NLL), меняется энкодер:
 
-- **DINO ViT-S/14** — Ridge-проба на тех же парах 4k/1k.
-- **Custom low-level CNN** — 96×96, NLL + SupCon, 4k/800/1k.
-- **Spectral CNN** — log-spectrum + OTF residual, 128×128, w48 d4.
-- **Hybrid pixel+spectral** — w48 d4.
+- DINO ViT-S/14 — Ridge-проба на парах 4k/1k.
+- Custom low-level CNN — 96×96, NLL + SupCon, 4k/800/1k.
+- Spectral CNN — log-spectrum + OTF residual, 128×128, w48 d4.
+- Hybrid pixel+spectral — w48 d4.
+
+## Методология
+
+- Единый target PCA-128 и единые сплиты; меняется только энкодер.
+- Для каждого варианта — Gaussian NLL и та же голова `mu, logvar`.
+- Ridge на DINO/CLIP — нижняя граница линейной извлекаемости.
+
+## Методология в наблюдениях и анализе
+
+- Per-PC R² — есть ли тонкие компоненты.
+- NLL и coverage@90% — калибровка и качество распределения.
+- Retrieval top-1 — выравнивается ли `mu` с истинным кодом.
+- Сравнение PC0/PC3 — не деградировал ли крупный масштаб.
 
 ## Результаты
 
@@ -38,19 +61,18 @@ Ridge по DINO/CLIP (PC0 / PC3 / mean fine PC1–16):
 
 ## Finding
 
-Все пять вариантов (CLIP, DINO, custom CNN, spectral, hybrid) учат крупный
-масштаб/NA (PC0/PC3) и проваливают тонкую форму. Spectral/hybrid улучшают
-NLL и калибровку, но не тонкие PC; hybrid теряет retrieval (top-1 0.0) —
-`mu` не выравнивается с истинным кодом. DINO хуже CLIP даже на крупных
-компонентах. Custom CNN калиброван лучше (coverage 0.674 vs 0.43), но PC0
-хуже (0.30 vs 0.86). Вывод: это не выбор энкодера, а информационный предел
-одной картинки с неизвестной сценой.
+Все пять вариантов учат крупный масштаб/NA (PC0/PC3) и проваливают тонкую
+форму. Spectral/hybrid улучшают NLL и калибровку, но не тонкие PC; hybrid
+теряет retrieval (top-1 0.0); DINO хуже CLIP даже на крупных компонентах;
+custom CNN калиброван лучше (coverage 0.674), но PC0 хуже (0.30 против 0.86).
+Это не выбор энкодера, а информационный предел одной картинки с неизвестной
+сценой.
 
-## Провенанс
+## Ссылки
 
-- `runs/custom_encoder_deabe/metrics.json`;
-  `runs/spectral_encoder_w48_d4/metrics.json`;
-  `runs/hybrid_encoder_w48_d4/metrics.json`.
-- `docs/psf-embedding-results.md` §8.
-- Скрипты: `scripts/train_custom_encoder.py`, `scripts/train_spectral_encoder.py`,
-  `scripts/build_dino_features.py`.
+- `runs/custom_encoder_deabe/metrics.json`
+- `runs/spectral_encoder_w48_d4/metrics.json`
+- `runs/hybrid_encoder_w48_d4/metrics.json`
+- `docs/psf-embedding-results.md` §8
+- `scripts/train_custom_encoder.py`, `scripts/train_spectral_encoder.py`,
+  `scripts/build_dino_features.py`
