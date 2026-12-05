@@ -1,9 +1,0 @@
-id: exp-psf-vae-cnn-smoke
-hypothesis: hyp-cnn-vae-learns-psf
-name: psf-vae cnn smoke
-kind: training
-spec: configs/experiments/psf_vae_cnn.yaml
-datasets:
-  corpus: ds-image-corpus-256
-  psf: ds-psf-micro-grid-10k
-clearml_task_id: offline-7b2eac63159f48d1a1320cb6d97da4b3

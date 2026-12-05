@@ -1,6 +1,0 @@
-id: hyp-cnn-vae-learns-psf
-task: task-psf-vae
-statement: CNN-энкодер PSF-VAE уже за несколько эпох уменьшает weighted-OTF лосс на
-  валидации относительно первой эпохи при фиксированном latent=64.
-criterion: Гипотеза опровергается, если val/psf после обучения не ниже val/psf первой
-  эпохи или обучение расходится.
