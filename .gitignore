@@ -12,3 +12,9 @@ dist/
 **/*.png
 
 runs/
+# >>> rkit
+.rkit/graph.json
+.rkit/*.lock
+research/**/runs/*/artifacts/
+
+# <<< rkit

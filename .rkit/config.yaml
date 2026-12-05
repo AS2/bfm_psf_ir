@@ -1,0 +1,10 @@
+# rkit workspace configuration. Commit this file.
+version: 1
+root: research
+
+clearml:
+  enabled: true
+  project: "bfm-psf"
+  output_uri: "s3://s3.yandexcloud.net/bfm-psf-bucket/psf/"
+  tags: [rkit]
+  offline_fallback: queue

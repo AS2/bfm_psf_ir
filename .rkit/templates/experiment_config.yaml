@@ -1,0 +1,14 @@
+# Конфигурация эксперимента {{id}}.
+# Всё, что влияет на результат, должно быть здесь: тогда run_key честный.
+
+experiment: {{id}}
+seed: 0
+
+data:
+  dataset: null      # id/путь датасета
+  split: null
+  hash: null
+
+model: {}
+train: {}
+eval: {}
