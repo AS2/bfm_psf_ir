@@ -114,6 +114,9 @@ class DeAbePlusConfig(BaseModel):
 
 class AberrationConfig(BaseModel):
     prior: Literal["none", "deabe", "deabe_plus", "explicit"] = "deabe"
+    # DeAbe-style global rescale of the total RMS wavefront error (radians).
+    # In the original MATLAB recipe this is amMin..amMax = 0.5..2.0 rad.
+    target_rms_rad: Range | None = None
     M: int = 14
     bound: float = 0.5
     bound_defocus: float = 1.5

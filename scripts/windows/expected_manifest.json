@@ -1,0 +1,60 @@
+{
+  "generated": "2026-12-03T18:47:30+03:00",
+  "note": "Эталонная раскладка data/ в S3 после загрузки с Linux-машины. Используется для сверки после скачивания.",
+  "source": {
+    "bucket": "bfm-deconv",
+    "prefix": "bfm_psf_ir/data",
+    "endpoint": "https://s3.yandexcloud.net",
+    "region": "ru-central1"
+  },
+  "totals": {
+    "objects": 447842,
+    "bytes": 23999509343
+  },
+  "prefixes": [
+    {
+      "path": "processed/image_corpus_256",
+      "objects": 436642,
+      "bytes": 13092477029
+    },
+    {
+      "path": "processed/psf_micro_grid_10k",
+      "objects": 10003,
+      "bytes": 1225739792
+    },
+    {
+      "path": "processed/minibench",
+      "objects": 288,
+      "bytes": 64444830
+    },
+    {
+      "path": "raw/div2k_train",
+      "objects": 801,
+      "bytes": 7064363591
+    },
+    {
+      "path": "raw/div2k_val",
+      "objects": 101,
+      "bytes": 898501345
+    },
+    {
+      "path": "raw/celeba",
+      "objects": 3,
+      "bytes": 1388409476
+    },
+    {
+      "path": "raw/iam_line",
+      "objects": 3,
+      "bytes": 265569932
+    },
+    {
+      "path": "raw/MANIFEST.json",
+      "objects": 1,
+      "bytes": 3348,
+      "file": true
+    }
+  ],
+  "empty_dirs": [
+    "raw/nct_crc"
+  ]
+}

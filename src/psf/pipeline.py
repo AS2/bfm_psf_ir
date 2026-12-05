@@ -94,6 +94,10 @@ def _sample_aberrations(cfg: PSFConfig, rng: np.random.Generator,
         raw = ab.to_raw_osa()
         raw[4] = raw.get(4, 0.0) + cfg.optical.defocus_raw_rad.sample(rng)
         ab = AberrationSpec.from_raw_osa(raw, wavelength_nm)
+    if a.target_rms_rad is not None and ab.rms > 0:
+        # DeAbe/DeAbePlus rescale the whole coefficient vector to a target
+        # RMS phase drawn from amMin..amMax (0.5..2.0 rad in the paper code).
+        ab = ab.with_rms(a.target_rms_rad.sample(rng))
     return ab
 
 
@@ -406,7 +410,7 @@ def apply_pinhole(psf: np.ndarray, radius_px: float) -> np.ndarray:
         return psf
     kernel = _disk_kernel(radius_px)
     detected = convolve_same(psf, kernel)
-    effective = psf * detected
+    effective = np.maximum(psf, 0.0) * np.maximum(detected, 0.0)
     total = effective.sum()
     return (effective / total if total > 0 else psf).astype(np.float32)
 

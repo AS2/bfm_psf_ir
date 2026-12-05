@@ -180,6 +180,9 @@ def recenter_psf(psf: np.ndarray, eps: float = 0.05) -> np.ndarray:
     if abs(dy) < eps and abs(dx) < eps:
         return psf
     shifted = nd_shift(psf, shift=(dy, dx), order=3, mode="constant", cval=0.0)
+    # Cubic-spline shift can undershoot below zero (visible as "sparkles" on a
+    # log scale).  A PSF is an intensity, so clip and renormalise.
+    np.maximum(shifted, 0.0, out=shifted)
     s = shifted.sum()
     return shifted / s if s > 0 else shifted
 
